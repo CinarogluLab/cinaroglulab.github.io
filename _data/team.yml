@@ -27,6 +27,28 @@ pi:
       advisor: Prof. David Mobley
       advisor_url: https://mobleylab.org/
 
+  name: Muazzez Ceren Yılmaz Çınaroğlu
+  role: Asst. Prof.
+  photo: -
+  homepage: -
+  education:
+    - degree: B.Sc.
+      field: Molecular Biology and Genetics
+      institution: Istanbul University
+      url: https://www.istanbul.edu.tr
+    - degree: M.Sc.
+      field: Biochemistry and Molecular Biology
+      institution: Acıbadem University
+      url: https://www.acibadem.edu.tr
+      advisor: Prof. Aysel Özpınar
+      advisor_url: -
+    - degree: Ph.D.
+      field: Oncology
+      institution: University of Nottingham
+      url: https://www.nottingham.ac.uk/
+      advisor: Prof. Stewart Martin
+      advisor_url: https://www.nottingham.ac.uk/medicine/people/stewart.martin
+     
 students:
   - name: İpek Sarıbal
     role: M.Sc. Student
