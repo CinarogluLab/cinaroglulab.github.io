@@ -1,5 +1,6 @@
+{%- unless page.hide_partners %}
 <section class="partners" aria-labelledby="partners-title">
-  <h6 id="partners-title">Affiliations &amp; infrastructure</h6>
+  <h2 id="partners-title" class="eyebrow">Affiliations &amp; infrastructure</h2>
   <div class="cells">
     {%- for p in site.data.partners %}
     <a href="{{ p.url }}" target="_blank" rel="noopener" title="{{ p.name }}">
@@ -8,3 +9,4 @@
     {%- endfor %}
   </div>
 </section>
+{%- endunless %}

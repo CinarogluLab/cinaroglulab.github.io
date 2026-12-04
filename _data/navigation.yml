@@ -1,14 +1,12 @@
-- title: Home
-  url: /
 - title: Research
   url: /research/
-- title: Team
-  url: /team/
-- title: Publications
-  url: /publications/
-- title: Vacancies
-  url: /vacancies/
 - title: Software
   url: /software/
+- title: Publications
+  url: /publications/
+- title: Team
+  url: /team/
 - title: News
   url: /news/
+- title: Join us
+  url: /vacancies/

@@ -3,11 +3,19 @@ layout: default
 title: Page not found
 permalink: /404.html
 sitemap: false
+noindex: true
+hide_partners: true
+description: The requested page could not be found on the Çınaroğlu Lab website.
 ---
 <section class="page">
   <div class="page-intro">
     <span class="eyebrow">404</span>
-    <h1 class="display">Page not found</h1>
-    <p class="lede">Sorry, the page you were trying to view does not exist. Try the <a href="{{ '/' | relative_url }}">home page</a>.</p>
+    <h1>Page not found</h1>
+    <p class="lede">Sorry, the page you were trying to view does not exist. Explore our work using the links below.</p>
+    <div class="btn-row">
+      <a href="{{ '/' | relative_url }}" class="btn btn-primary">Home</a>
+      <a href="{{ '/software/' | relative_url }}" class="btn btn-secondary">Software</a>
+      <a href="{{ '/research/' | relative_url }}" class="btn btn-secondary">Research</a>
+    </div>
   </div>
 </section>

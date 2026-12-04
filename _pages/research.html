@@ -2,38 +2,55 @@
 layout: default
 title: Research
 permalink: /research/
+description: Research themes and computational methodologies at Çınaroğlu Lab — biomolecular dynamics, structure-based drug discovery, and host-guest thermodynamics.
 ---
 <section class="page page-research">
   <div class="page-intro">
     <span class="eyebrow">Research</span>
-    <h1 class="display">Research in Molecular Modeling &amp; Drug Discovery</h1>
-    <p class="lede" style="font-size: 20px; color: var(--color-neutral-800);">Our lab harnesses the power of computational tools to unravel the mysteries of biomolecular dynamics and accelerate the discovery of therapeutic agents.</p>
+    <h1>Molecular Modeling &amp; Drug Discovery</h1>
+    <p class="lede">We combine explicit-solvent molecular dynamics, statistical thermodynamics, and open-source docking software to understand molecular recognition and guide ligand design.</p>
   </div>
 
   {%- for a in site.data.research %}
-  <article class="area ruled">
+  <article id="{{ a.id }}" class="area ruled">
     <div class="area-text">
       <span class="area-num">{% include num.html n=forloop.index %}</span>
       <h2>{{ a.title }}</h2>
       {%- for p in a.paragraphs %}
       <p>{{ p }}</p>
       {%- endfor %}
-      {%- if a.link %}
-      <a href="{{ a.link.url }}" target="_blank" rel="noopener">{{ a.link.label }} ↗</a>
+      {%- if a.software_links %}
+      <div class="btn-row">
+        {%- for sw in a.software_links %}
+        <a href="{{ sw.url | relative_url }}" class="tag tag-accent">{{ sw.name }} →</a>
+        {%- endfor %}
+      </div>
       {%- endif %}
       <div class="refs">
-        <h6>Selected references</h6>
+        <span class="eyebrow">Selected references</span>
         {%- for r in a.references %}
-        <span>{{ r }}</span>
+        <a href="{{ r.doi }}" target="_blank" rel="noopener">{{ r.text }} ↗</a>
         {%- endfor %}
       </div>
     </div>
-    <figure class="area-figure blueprint duotone frame-fit">
-      <img src="{% if a.image contains '://' %}{{ a.image }}{% else %}{{ a.image | relative_url }}{% endif %}" alt="{{ a.title }}" loading="lazy">
-      {% include corners.html %}
+    <figure class="frame-fit">
+      <img src="{{ a.image | relative_url }}" alt="{{ a.image_alt }}" loading="lazy">
     </figure>
   </article>
   {%- endfor %}
 
-  <p class="prose">Our research highlights are summarized in the publications listed at <a href="{{ '/publications/' | relative_url }}">Publications</a>.</p>
+  <section class="stack ruled" aria-labelledby="methods-title">
+    <span class="eyebrow">Core Toolkit</span>
+    <h2 id="methods-title">Methodologies</h2>
+    <div class="cells">
+      {%- for m in site.data.methods %}
+      <div class="cell">
+        <span class="cell-num">{% include num.html n=forloop.index %}</span>
+        <span class="cell-label">{{ m }}</span>
+      </div>
+      {%- endfor %}
+    </div>
+  </section>
+
+  <p class="prose">Explore our open-source packages on <a href="{{ '/software/' | relative_url }}">Software</a> and highlighted papers on <a href="{{ '/publications/' | relative_url }}">Publications</a>.</p>
 </section>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="8" fill="#EBF0FF"/>
+  <!-- Energy basin contours (Dock stage: cobalt #3B5BDB) -->
+  <ellipse cx="75" cy="74" rx="34" ry="26" stroke="#3B5BDB" stroke-opacity="0.32" stroke-width="1.8"/>
+  <ellipse cx="75" cy="74" rx="22" ry="17" stroke="#3B5BDB" stroke-opacity="0.58" stroke-width="2"/>
+  <ellipse cx="75" cy="74" rx="11" ry="8.5" fill="#3B5BDB" fill-opacity="0.22" stroke="#3B5BDB" stroke-width="2"/>
+  <!-- Converging ACO pheromone trails -->
+  <path d="M16 26 C34 24, 42 46, 56 54 C64 59, 70 66, 75 74" stroke="#0C1726" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M20 58 C38 56, 49 69, 75 74" stroke="#3B5BDB" stroke-width="2.4" stroke-dasharray="5 3" stroke-linecap="round"/>
+  <path d="M50 16 C54 36, 68 44, 75 74" stroke="#3B5BDB" stroke-width="2.4" stroke-dasharray="5 3" stroke-linecap="round"/>
+  <circle cx="16" cy="26" r="5" fill="#3B5BDB"/>
+  <circle cx="38" cy="40" r="5" fill="#0C1726"/>
+  <circle cx="56" cy="54" r="5.5" fill="#0C1726"/>
+  <circle cx="75" cy="74" r="7" fill="#0C1726"/>
+  <circle cx="75" cy="74" r="2.8" fill="#FFFFFF"/>
+</svg>

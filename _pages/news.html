@@ -3,27 +3,24 @@ layout: default
 title: News
 permalink: /news/
 redirect_from: /allnews.html
+description: Latest software releases, publications, and lab updates from Çınaroğlu Lab at Ege University.
 ---
 <section class="page">
   <div class="page-intro">
     <span class="eyebrow">News</span>
-    <h1 class="display">News</h1>
+    <h1>Lab News &amp; Releases</h1>
+    <p class="lede">Software releases, publications, and updates from the Çınaroğlu Lab.</p>
   </div>
 
-  <div class="news-list news-list-full">
+  <div class="news-list">
     {%- for item in site.data.news %}
     <article class="news-item">
-      <span class="news-date">{{ item.date }}</span>
+      <time class="news-date" datetime="{{ item.iso_date }}">{{ item.date }}</time>
       <div class="news-body">
+        {%- if item.category %}<span class="tag tag-accent" style="align-self: flex-start;">{{ item.category }}</span>{% endif %}
         <span>{{ item.text }}</span>
-        <a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.link_label }} ↗</a>
+        <a href="{% if item.url contains '://' %}{{ item.url }}{% else %}{{ item.url | relative_url }}{% endif %}"{% if item.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ item.link_label }}{% if item.url contains '://' %} ↗{% else %} →{% endif %}</a>
       </div>
-      {%- if item.image %}
-      <figure class="blueprint frame-fit">
-        <img src="{{ item.image }}" alt="" loading="lazy">
-        {% include corners.html %}
-      </figure>
-      {%- endif %}
     </article>
     {%- endfor %}
   </div>

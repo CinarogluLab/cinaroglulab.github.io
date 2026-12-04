@@ -1,10 +1,11 @@
 # Site settings — restart `jekyll serve` after editing this file.
 title: Laboratory for Molecular Modeling & Drug Discovery
-short_title: CinarogluLab
+short_title: Çınaroğlu Lab
 affiliation: Ege University
 description: >
-  Laboratory for Molecular Modeling & Drug Discovery at Ege University focuses on
-  computational molecular simulations of biological systems and computer-aided drug design.
+  Çınaroğlu Lab at Ege University investigates biomolecular dynamics and binding
+  thermodynamics and develops open-source software for ligand preparation,
+  molecular docking, and MD entropy analysis.
 email: sselimc@gmail.com
 url: https://cinaroglulab.github.io
 baseurl: ""
@@ -12,6 +13,7 @@ lang: en
 
 google_analytics: G-K3CKDLXBSH
 twitter: CinarogluLab
+github: CinarogluLab
 pi_homepage: https://suleymanselim.github.io
 
 # Content pages live in _pages/ (each sets its own permalink).

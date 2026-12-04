@@ -2,17 +2,18 @@
 layout: default
 title: Publications
 permalink: /publications/
+description: Selected publications from Çınaroğlu Lab on binding enthalpy, loop dynamics, water models, MM-GBSA, and molecular docking.
 ---
 <section class="page">
   <div class="page-head">
-    <div class="stack">
+    <div class="stack-sm">
       <span class="eyebrow">Publications · Highlights</span>
-      <h1 class="display">Publications</h1>
+      <h1>Selected Publications</h1>
     </div>
-    <div class="stack" style="gap: 8px;">
-      <span class="role" style="font-size: 13px; color: var(--color-neutral-700);">For a full list, go to</span>
+    <div class="stack-sm">
+      <span class="muted">Complete publication records</span>
       <div class="btn-row">
-        <a href="https://scholar.google.com.tr/citations?user=jCq1QN8AAAAJ&amp;hl" target="_blank" rel="noopener" class="btn btn-secondary">Google Scholar ↗</a>
+        <a href="https://scholar.google.com.tr/citations?user=jCq1QN8AAAAJ&amp;hl=en" target="_blank" rel="noopener" class="btn btn-secondary">Google Scholar ↗</a>
         <a href="https://www.webofscience.com/wos/author/record/37523" target="_blank" rel="noopener" class="btn btn-secondary">Web of Science ↗</a>
       </div>
     </div>
@@ -21,13 +22,12 @@ permalink: /publications/
   <div class="pub-list">
     {%- for p in site.data.publications %}
     <article class="pub">
-      <figure class="blueprint frame-fit">
-        <img src="{{ '/images/pubpic/' | append: p.image | relative_url }}" alt="" loading="lazy">
-        {% include corners.html %}
+      <figure class="frame-fit">
+        <img src="{{ '/images/pubpic/' | append: p.image | relative_url }}" alt="Graphical abstract for {{ p.title }}" loading="lazy">
       </figure>
       <div class="pub-text">
         <span class="pub-year">{{ p.year }}</span>
-        <h3>{{ p.title }}</h3>
+        <h2 class="pub-title"><a href="{{ p.doi }}" target="_blank" rel="noopener">{{ p.title }}</a></h2>
         <p class="pub-abstract">{{ p.abstract }}</p>
         <span class="pub-authors">{{ p.authors }}</span>
         <a class="pub-journal" href="{{ p.doi }}" target="_blank" rel="noopener">{{ p.journal }} ↗</a>

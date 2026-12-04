@@ -4,6 +4,14 @@
       <span class="brand-name">{{ site.short_title }}</span>
       <span class="brand-sub">{{ site.affiliation }}</span>
     </a>
-    {% include nav-links.html %}
+    <div class="nav-desktop">
+      {% include nav-links.html %}
+    </div>
+    <details class="nav-mobile">
+      <summary class="nav-toggle">Menu</summary>
+      <div class="nav-drawer">
+        {% include nav-links.html %}
+      </div>
+    </details>
   </nav>
 </header>

@@ -2,30 +2,152 @@
 layout: default
 title: Software
 permalink: /software/
+description: Open-source software developed and maintained by Çınaroğlu Lab — LigMint, VinaVerse, Vina-ACO, VinaPick, CodeEntropy, and waterEntropy.
 ---
+{%- assign docking_tools = site.data.lab_software | where: "branch", "docking" -%}
+{%- assign entropy_tools = site.data.lab_software | where: "branch", "entropy" -%}
+
 <section class="page">
   <div class="page-intro">
     <span class="eyebrow">Software</span>
-    <h1 class="display">Software</h1>
-  </div>
-
-  {%- for group in site.data.software %}
-  <div class="stack">
-    <h3 style="font-size: 30px;">{{ group.group }}</h3>
-    <div class="card-grid card-grid-wide" style="gap: 24px;">
-      {%- for s in group.items %}
-      {%- assign url_parts = s.url | split: '/' %}
-      <a href="{{ s.url }}" target="_blank" rel="noopener" class="card blueprint">
-        <div class="card-top" style="align-items: baseline;">
-          <span class="card-title card-title-lg">{{ s.name }}</span>
-          <span class="role">↗</span>
-        </div>
-        <span class="card-body" style="font-size: 15px;">{{ s.description }}</span>
-        <span class="card-meta">{{ url_parts[2] }}</span>
-        {% include corners.html %}
-      </a>
-      {%- endfor %}
+    <h1>Çınaroğlu Lab Software</h1>
+    <p class="lede">
+      Open-source tools developed and maintained by our group for 3D ligand preparation, molecular
+      docking, engine configuration selection, and molecular dynamics entropy analysis. Browse all
+      repositories on <a href="https://github.com/{{ site.github }}" target="_blank" rel="noopener">GitHub ↗</a>.
+    </p>
+    <div class="jump-bar">
+      <a href="#docking" class="jump-link">01 · Docking workflow ({{ docking_tools | size }})</a>
+      <a href="#entropy" class="jump-link">02 · MD entropy analysis ({{ entropy_tools | size }})</a>
     </div>
   </div>
-  {%- endfor %}
+
+  <section id="docking" class="sw-section" aria-labelledby="docking-title">
+    <div class="section-head">
+      <div class="stack-sm">
+        <span class="eyebrow">Workflow 01 · Structure-Based Docking</span>
+        <h2 id="docking-title">Ligand preparation, docking &amp; configuration selection</h2>
+      </div>
+      <span class="mono muted">LigMint → VinaVerse / Vina-ACO ↔ VinaPick</span>
+    </div>
+
+    <div class="sw-grid">
+      {%- for s in docking_tools %}
+      <article id="{{ s.id }}" class="sw-card">
+        <div class="sw-top">
+          <img src="{{ s.icon | relative_url }}" alt="" class="sw-icon" width="76" height="76">
+          <div class="sw-head">
+            <div class="sw-title-row">
+              <h3 class="sw-title"><a href="{{ s.docs_url }}" target="_blank" rel="noopener">{{ s.name }}</a></h3>
+              <span class="tag tag-accent">{{ s.step }}</span>
+            </div>
+            <div class="sw-tags">
+              <span class="tag tag-neutral">{{ s.origin }}</span>
+              <span class="tag tag-neutral">{{ s.language }}</span>
+              <span class="tag tag-neutral">{{ s.license }}</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="sw-desc">{{ s.purpose }}</p>
+
+        <div class="sw-meta-block">
+          <div><span class="sw-meta-label">I/O:</span>{{ s.io }}</div>
+          <div><span class="sw-meta-label">$</span>{{ s.install }}</div>
+        </div>
+
+        {%- if s.claims %}
+        <div class="sw-claims">
+          {%- for c in s.claims %}
+          <a href="{{ c.source }}" target="_blank" rel="noopener" class="sw-chip">{{ c.text }} ↗</a>
+          {%- endfor %}
+        </div>
+        {%- endif %}
+
+        <details class="sw-details">
+          <summary>Technical details</summary>
+          <p>{{ s.details }}</p>
+        </details>
+
+        <div class="btn-row sw-actions">
+          <a href="{{ s.docs_url }}" target="_blank" rel="noopener" class="btn btn-primary" aria-label="{{ s.name }} documentation">Documentation ↗</a>
+          <a href="{{ s.repo_url }}" target="_blank" rel="noopener" class="btn btn-secondary" aria-label="{{ s.name }} on GitHub">GitHub ↗</a>
+        </div>
+      </article>
+      {%- endfor %}
+    </div>
+  </section>
+
+  <section id="entropy" class="sw-section sw-section-entropy ruled" aria-labelledby="entropy-title">
+    <div class="section-head">
+      <div class="stack-sm">
+        <span class="eyebrow" style="color: var(--branch-md);">Workflow 02 · MD Thermodynamics</span>
+        <h2 id="entropy-title">Configurational &amp; interfacial water entropy</h2>
+      </div>
+      <span class="mono muted">Explicit-solvent MD trajectories → Entropy</span>
+    </div>
+
+    <div class="sw-grid">
+      {%- for s in entropy_tools %}
+      <article id="{{ s.id }}" class="sw-card">
+        <div class="sw-top">
+          <img src="{{ s.icon | relative_url }}" alt="" class="sw-icon" width="76" height="76">
+          <div class="sw-head">
+            <div class="sw-title-row">
+              <h3 class="sw-title"><a href="{{ s.docs_url }}" target="_blank" rel="noopener">{{ s.name }}</a></h3>
+              <span class="tag tag-entropy">{{ s.step }}</span>
+            </div>
+            <div class="sw-tags">
+              <span class="tag tag-neutral">{{ s.origin }}</span>
+              <span class="tag tag-neutral">{{ s.language }}</span>
+              <span class="tag tag-neutral">{{ s.license }}</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="sw-desc">{{ s.purpose }}</p>
+
+        <div class="sw-meta-block">
+          <div><span class="sw-meta-label">I/O:</span>{{ s.io }}</div>
+          <div><span class="sw-meta-label">$</span>{{ s.install }}</div>
+        </div>
+
+        {%- if s.claims %}
+        <div class="sw-claims">
+          {%- for c in s.claims %}
+          <a href="{{ c.source }}" target="_blank" rel="noopener" class="sw-chip">{{ c.text }} ↗</a>
+          {%- endfor %}
+        </div>
+        {%- endif %}
+
+        <details class="sw-details">
+          <summary>Technical details</summary>
+          <p>{{ s.details }}</p>
+        </details>
+
+        <div class="btn-row sw-actions">
+          <a href="{{ s.docs_url }}" target="_blank" rel="noopener" class="btn btn-primary" aria-label="{{ s.name }} documentation">Documentation ↗</a>
+          <a href="{{ s.repo_url }}" target="_blank" rel="noopener" class="btn btn-secondary" aria-label="{{ s.name }} on GitHub">GitHub ↗</a>
+        </div>
+      </article>
+      {%- endfor %}
+    </div>
+  </section>
+
+  <div class="stack ruled">
+    <div class="ext-row">
+      <span class="ext-label">External MD engines we use:</span>
+      <div class="ext-links">
+        {%- for e in site.data.software %}
+        <a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.name }} ↗</a>
+        {%- endfor %}
+      </div>
+    </div>
+    <div class="ext-row">
+      <span class="ext-label">Platforms &amp; collaborations:</span>
+      <div class="ext-links">
+        <a href="https://www.virtual-flow.org/" target="_blank" rel="noopener">VirtualFlow Türkiye (VFVS) ↗</a>
+      </div>
+    </div>
+  </div>
 </section>

@@ -1,98 +1,185 @@
 ---
 layout: default
 permalink: /
+description: Çınaroğlu Lab at Ege University — computational molecular modeling, binding thermodynamics, and open-source software for drug discovery.
 ---
 <script>
-  // Old single-page links (/#team, /#research …) → their real pages.
+  // Legacy single-page hash links (/#team, /#research …) → real pages.
   (function (h) { if (/^#(research|team|publications|vacancies|software|news)$/.test(h)) location.replace('{{ "/" | relative_url }}' + h.slice(1) + '/'); })(location.hash);
 </script>
 
 <section class="page page-home">
-  <div class="split">
+  <div class="hero-grid">
     <div class="stack">
-      <span class="eyebrow">CinarogluLab at Ege University · Department of Bioengineering</span>
-      <h1 class="display display-xl">Laboratory for Molecular Modeling &amp; Drug Discovery</h1>
-      <p class="lede"><strong>CinarogluLab</strong> at the <a href="https://ege.edu.tr/">Ege University</a> focuses on examining the structure and dynamics of biomolecular systems to gain insights into their functional mechanisms. Utilizing computational methods, we strive to decode the biophysical properties of biomolecules and use this information to design innovative chemical entities to combat human diseases.</p>
-      <div class="actions">
-        <a href="{{ '/research/' | relative_url }}" class="btn btn-lg btn-primary blueprint">Explore our research{% include corners.html %}</a>
-        <a href="{{ '/vacancies/' | relative_url }}" class="btn btn-lg btn-secondary">Join the lab</a>
+      <span class="eyebrow">Çınaroğlu Lab · Ege University · İzmir</span>
+      <h1>Understanding molecular recognition. Building tools for drug discovery.</h1>
+      <p class="lede">We study biomolecular dynamics and binding thermodynamics at the Department of Bioengineering, and build open-source software for ligand preparation, molecular docking, and MD entropy analysis.</p>
+      <div class="btn-row">
+        <a href="{{ '/software/' | relative_url }}" class="btn btn-lg btn-primary">Use our software</a>
+        <a href="{{ '/research/' | relative_url }}" class="btn btn-lg btn-secondary">Explore research</a>
+        <a href="{{ '/vacancies/' | relative_url }}" class="btn btn-ghost">Join us →</a>
       </div>
     </div>
-    <figure class="blueprint duotone frame ratio-4x3">
-      <img src="{{ '/images/images-0006.png' | relative_url }}" alt="Biomolecular dynamics visualization">
+    <figure class="hero-visual blueprint">
+      <img src="{{ '/images/images-0006.png' | relative_url }}" alt="Biomolecular dynamics and protein-ligand interaction visualization" width="3271" height="589" fetchpriority="high">
+      <figcaption class="hero-caption">Laboratory for Molecular Modeling &amp; Drug Discovery</figcaption>
       {% include corners.html %}
     </figure>
   </div>
 
-  <div class="stack">
-    <h6>Our methodologies</h6>
-    <div class="cells">
-      {%- for m in site.data.methods %}
-      <div class="cell">
-        <span class="cell-num">{% include num.html n=forloop.index %}</span>
-        <span class="cell-label">{{ m }}</span>
-      </div>
-      {%- endfor %}
-    </div>
-  </div>
-
-  <div class="split">
-    <figure class="blueprint duotone frame ratio-3x2">
-      <img src="{{ '/images/groupphoto1.jpg' | relative_url }}" alt="CinarogluLab group photo" loading="lazy">
-      {% include corners.html %}
-    </figure>
-    <div class="stack">
-      <h2>Focus areas</h2>
-      <p class="prose">We concentrate on areas such as protein-ligand interactions, structure-based drug design, and the application of QSAR and bioinformatics techniques. A fundamental component of our research involves using molecular dynamics simulations to predict and analyze the three-dimensional structures of macromolecular complexes. This is crucial for understanding structure-activity relationships and assists in the design of effective ligands.</p>
-      <a href="{{ '/team/' | relative_url }}" class="btn btn-ghost" style="align-self: flex-start; padding-left: 0;">Meet the team →</a>
-    </div>
-  </div>
-
-  <div class="stack">
+  <section class="workflow-band blueprint" aria-labelledby="wf-title">
     <div class="section-head">
-      <h2>Research</h2>
-      <a href="{{ '/research/' | relative_url }}" class="btn btn-ghost">All research →</a>
+      <div class="stack-sm">
+        <span class="eyebrow">Open-Source Software Stack</span>
+        <h2 id="wf-title">Two computational workflows, six open-source packages</h2>
+      </div>
+      <a href="{{ '/software/' | relative_url }}" class="btn btn-secondary">All software &amp; docs →</a>
+    </div>
+    <p class="workflow-sub">Each tool solves a distinct step in structure-based drug design or molecular dynamics thermodynamics, with dedicated documentation and reproducible benchmarks.</p>
+
+    <div class="workflow-branches">
+      <div class="wf-branch">
+        <div class="wf-branch-head">
+          <span class="wf-branch-title">Docking &amp; Benchmarking Workflow</span>
+          <span class="wf-branch-tag">Ligand prep → Docking → Selection</span>
+        </div>
+        <ol class="wf-nodes">
+          <li class="wf-node-wrap">
+            <a href="{{ '/software/#ligmint' | relative_url }}" class="wf-node">
+              <span class="wf-step">01 · Prepare</span>
+              <span class="wf-name">LigMint</span>
+              <span class="wf-role">3D pKa &amp; conformers</span>
+            </a>
+            <span class="wf-arrow" aria-hidden="true">→</span>
+          </li>
+          <li class="wf-node-wrap">
+            <a href="{{ '/software/#vinaverse' | relative_url }}" class="wf-node">
+              <span class="wf-step">02 · Dock</span>
+              <span class="wf-name">VinaVerse</span>
+              <span class="wf-role">16 searches × 13 scorings</span>
+            </a>
+          </li>
+          <li class="wf-node-wrap">
+            <a href="{{ '/software/#vina-aco' | relative_url }}" class="wf-node">
+              <span class="wf-step">02 · Dock</span>
+              <span class="wf-name">Vina-ACO</span>
+              <span class="wf-role">ACO global search</span>
+            </a>
+            <span class="wf-arrow" aria-hidden="true">↔</span>
+          </li>
+          <li class="wf-node-wrap">
+            <a href="{{ '/software/#vinapick' | relative_url }}" class="wf-node">
+              <span class="wf-step">03 · Select</span>
+              <span class="wf-name">VinaPick</span>
+              <span class="wf-role">Bayesian config picker</span>
+            </a>
+          </li>
+        </ol>
+      </div>
+
+      <div class="wf-branch wf-branch-entropy">
+        <div class="wf-branch-head">
+          <span class="wf-branch-title">MD Entropy Analysis</span>
+          <span class="wf-branch-tag">From MD trajectories</span>
+        </div>
+        <ol class="wf-nodes">
+          <li class="wf-node-wrap">
+            <a href="{{ '/software/#codeentropy' | relative_url }}" class="wf-node">
+              <span class="wf-step">Solute &amp; Binding</span>
+              <span class="wf-name">CodeEntropy</span>
+              <span class="wf-role">Multiscale cell correlation</span>
+            </a>
+          </li>
+          <li class="wf-node-wrap">
+            <a href="{{ '/software/#waterentropy' | relative_url }}" class="wf-node">
+              <span class="wf-step">Hydration Shell</span>
+              <span class="wf-name">waterEntropy</span>
+              <span class="wf-role">Interfacial water entropy</span>
+            </a>
+          </li>
+        </ol>
+        <span class="wf-note">Analyzes explicit-solvent trajectories from GROMACS, AMBER, OpenMM, NAMD, or CHARMM.</span>
+      </div>
+    </div>
+    {% include corners.html %}
+  </section>
+
+  <section class="stack" aria-labelledby="research-home-title">
+    <div class="section-head">
+      <div class="stack-sm">
+        <span class="eyebrow">Research Themes</span>
+        <h2 id="research-home-title">Core scientific questions</h2>
+      </div>
+      <a href="{{ '/research/' | relative_url }}" class="btn btn-ghost">All research &amp; methods →</a>
     </div>
     <div class="card-grid">
       {%- for a in site.data.research %}
-      <a href="{{ '/research/' | relative_url }}" class="card blueprint">
+      <a href="{{ '/research/#' | append: a.id | relative_url }}" class="card">
         <span class="card-kicker">{% include num.html n=forloop.index %}</span>
         <span class="card-title">{{ a.title }}</span>
         <span class="card-body">{{ a.lede }}</span>
-        {% include corners.html %}
       </a>
       {%- endfor %}
     </div>
-  </div>
+  </section>
 
-  <div class="columns">
-    <div class="stack">
-      <div class="section-head">
-        <h2>Latest news</h2>
-        <a href="{{ '/news/' | relative_url }}" class="btn btn-ghost">See all news →</a>
+  {%- assign top_pub = site.data.publications | first -%}
+  <section class="stack" aria-labelledby="featured-pub-title">
+    <div class="section-head">
+      <div class="stack-sm">
+        <span class="eyebrow">Highlighted Publication</span>
+        <h2 id="featured-pub-title">Recent evidence</h2>
       </div>
-      <div class="news-list">
-        {%- for item in site.data.news limit: 2 %}
-        <article class="news-item">
-          <span class="news-date">{{ item.date }}</span>
-          <div class="news-body">
-            <span>{{ item.text }}</span>
-            <a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.link_label }} ↗</a>
-          </div>
-        </article>
-        {%- endfor %}
-      </div>
+      <a href="{{ '/publications/' | relative_url }}" class="btn btn-ghost">All publications →</a>
     </div>
-    <div class="feed blueprint">
-      <div class="feed-head">
-        <h6>𝕏 Feed</h6>
-        <a href="https://twitter.com/{{ site.twitter }}" target="_blank" rel="noopener">@{{ site.twitter }} ↗</a>
-      </div>
-      <div class="feed-body">
-        <a class="twitter-timeline" data-height="420" data-chrome="noheader nofooter transparent" href="https://twitter.com/{{ site.twitter }}?ref_src=twsrc%5Etfw">Posts by @{{ site.twitter }}</a>
+    <article class="featured-pub blueprint">
+      <figure class="frame-fit">
+        <img src="{{ '/images/pubpic/' | append: top_pub.image | relative_url }}" alt="Table of contents figure for {{ top_pub.title }}" loading="lazy">
+      </figure>
+      <div class="pub-text">
+        <span class="pub-year">{{ top_pub.year }}</span>
+        <h3 class="pub-title"><a href="{{ top_pub.doi }}" target="_blank" rel="noopener">{{ top_pub.title }}</a></h3>
+        <p class="pub-abstract">{{ top_pub.abstract }}</p>
+        <span class="pub-authors">{{ top_pub.authors }}</span>
+        <a class="pub-journal" href="{{ top_pub.doi }}" target="_blank" rel="noopener">{{ top_pub.journal }} ↗</a>
       </div>
       {% include corners.html %}
+    </article>
+  </section>
+
+  <section class="split" aria-labelledby="people-home-title">
+    <figure class="frame-fit">
+      <img src="{{ '/images/groupphoto1.jpg' | relative_url }}" alt="Çınaroğlu Lab members at Ege University" loading="lazy">
+    </figure>
+    <div class="stack">
+      <span class="eyebrow">People &amp; Opportunities</span>
+      <h2 id="people-home-title">An interdisciplinary computational lab in İzmir</h2>
+      <p class="prose">Our group brings together bioengineers, biochemists, and computational scientists working on molecular dynamics, statistical thermodynamics, and drug discovery software at Ege University.</p>
+      <div class="btn-row">
+        <a href="{{ '/team/' | relative_url }}" class="btn btn-secondary">Meet the team →</a>
+        <a href="{{ '/vacancies/' | relative_url }}" class="btn btn-ghost">See open positions →</a>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <section class="stack" aria-labelledby="news-home-title">
+    <div class="section-head">
+      <div class="stack-sm">
+        <span class="eyebrow">Updates</span>
+        <h2 id="news-home-title">Latest lab news</h2>
+      </div>
+      <a href="{{ '/news/' | relative_url }}" class="btn btn-ghost">All news →</a>
+    </div>
+    <div class="news-list">
+      {%- for item in site.data.news limit: 3 %}
+      <article class="news-item">
+        <time class="news-date" datetime="{{ item.iso_date }}">{{ item.date }}</time>
+        <div class="news-body">
+          <span>{{ item.text }}</span>
+          <a href="{% if item.url contains '://' %}{{ item.url }}{% else %}{{ item.url | relative_url }}{% endif %}"{% if item.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ item.link_label }}{% if item.url contains '://' %} ↗{% else %} →{% endif %}</a>
+        </div>
+      </article>
+      {%- endfor %}
+    </div>
+  </section>
 </section>
-<script async src="https://platform.twitter.com/widgets.js"></script>

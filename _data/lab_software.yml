@@ -1,0 +1,136 @@
+# Çınaroğlu Lab software packages grouped into two branches: `docking` and `entropy`.
+- id: ligmint
+  name: LigMint
+  branch: docking
+  step: "01 · Prepare"
+  origin: Original
+  language: Python
+  license: Apache-2.0
+  icon: /images/software/ligmint.svg
+  docs_url: https://cinaroglulab.github.io/LigMint/
+  repo_url: https://github.com/CinarogluLab/LigMint
+  purpose: Fast, deterministic 3D ligand preparation with per-atom pKa protonation, tautomer/stereo enumeration, and MMFF94s minimization.
+  io: "SMILES / SDF → 3D protonated SDF"
+  install: "pip install git+https://github.com/CinarogluLab/LigMint.git"
+  claims:
+    - text: "20× CPU / 34× GPU vs Gypsum-DL (5k ligands)"
+      source: https://cinaroglulab.github.io/LigMint/benchmarks/
+    - text: "Astex redocking & SAMPL pKa validated"
+      source: https://cinaroglulab.github.io/LigMint/benchmarks/
+  details: >
+    Uses a bundled NumPy port of MolGpKa (11 MB, no PyTorch required; optional Uni-pKa backend) for
+    per-atom pKa prediction at pH 7.4 (6.4–8.4 window), embeds 15 ETKDGv3 conformers minimized with
+    MMFF94s (ε = 4r, UFF fallback), and streams large libraries across CPU workers + optional NVIDIA
+    GPU (nvmolkit) in bounded memory.
+
+- id: vinaverse
+  name: VinaVerse
+  branch: docking
+  step: "02 · Dock"
+  origin: Original
+  language: C++ / Python
+  license: Apache-2.0
+  icon: /images/software/vinaverse.svg
+  docs_url: https://cinaroglulab.github.io/VinaVerse/
+  repo_url: https://github.com/CinarogluLab/VinaVerse
+  purpose: Unifies 16 AutoDock Vina-family search algorithms and 13 scoring functions in one parity-checked C++ engine (vv_core).
+  io: "Receptor + ligand PDBQT → scored poses PDBQT"
+  install: "git clone https://github.com/CinarogluLab/VinaVerse && make core"
+  claims:
+    - text: "16 searches × 13 scoring functions"
+      source: https://cinaroglulab.github.io/VinaVerse/search-algorithms/
+    - text: "Oracle parity & eval-budget audit"
+      source: https://cinaroglulab.github.io/VinaVerse/benchmarks/
+  details: >
+    Built cleanly on AutoDock Vina 1.2.7 so --search (mc, aco, qvina2, qvinaw, gwo, pso, pso2ls,
+    rdpso, mpso, empso, fwa, koto, firefly, idock) and --scoring (vina, vinardo, ad4, vinardo_smina,
+    mvina, dkoes_scoring/fast, glycotorch, vina_carb, vina_xbsh/xb/SH, lin_f9) can be mixed
+    independently with --max_evals and VINA_EVAL_AUDIT=1.
+
+- id: vina-aco
+  name: Vina-ACO
+  branch: docking
+  step: "02 · Dock"
+  origin: Original
+  language: C++ / Python
+  license: Apache-2.0
+  icon: /images/software/vina-aco.svg
+  docs_url: https://cinaroglulab.github.io/Vina-ACO/
+  repo_url: https://github.com/CinarogluLab/Vina-ACO
+  purpose: AutoDock Vina 1.2.7 with continuous ACO_R and MMAS ant colony global search plus ring-conformer ensemble docking.
+  io: "Receptor + ligand PDBQT / SDF → poses PDBQT"
+  install: "git clone https://github.com/CinarogluLab/Vina-ACO && ./build.sh"
+  claims:
+    - text: "~9× fewer evals vs Vina exh 1 (501 complexes)"
+      source: https://cinaroglulab.github.io/Vina-ACO/
+    - text: "SO(3) ACO_R & ring ensembles"
+      source: https://cinaroglulab.github.io/Vina-ACO/ALGORITHM/
+  details: >
+    Retains stock Vina scoring, grids, BFGS local refinement, and PDBQT output unchanged while adding
+    ranked-archive continuous ACO_R (SO(3)-correct orientation kernels, periodic torsions, consensus
+    restarts) and PLANTS-style MMAS, plus fast/balanced/accurate presets and ring-pucker ensemble scripts.
+
+- id: vinapick
+  name: VinaPick
+  branch: docking
+  step: "03 · Select"
+  origin: Original · Experimental
+  language: Python
+  license: MIT
+  icon: /images/software/vinapick.svg
+  docs_url: https://cinaroglulab.github.io/VinaPick/
+  repo_url: https://github.com/CinarogluLab/VinaPick
+  purpose: Picks the best VinaVerse search × scoring configuration for your target by experiment using Bayesian optimization and successive halving.
+  io: "Redocking set or DUD-E target → Pareto report & figures"
+  install: "pip install -e \".[dev]\""
+  claims:
+    - text: "Paired bootstrap & holdout confirmation"
+      source: https://cinaroglulab.github.io/VinaPick/statistics/
+    - text: "Quality-vs-runtime Pareto front"
+      source: https://cinaroglulab.github.io/VinaPick/redocking/
+  details: >
+    Drives VinaVerse's vv_core externally over flat (351 points) or conditional phase1/phase2 spaces
+    for redocking (RMSD ≤ 2 Å) or virtual screening (ROC AUC / PR AUC / EF 1%), with schema-2
+    per-worker JSONL caching, protocol stamping, and publication-ready matplotlib figures.
+
+- id: codeentropy
+  name: CodeEntropy
+  branch: entropy
+  step: "MD · Solute & Binding"
+  origin: Çınaroğlu Lab Fork
+  language: Python
+  license: MIT
+  icon: /images/software/codeentropy.svg
+  docs_url: https://codeentropy.readthedocs.io/en/latest/
+  repo_url: https://github.com/CinarogluLab/CodeEntropy
+  purpose: Computes configurational and protein–ligand binding entropies from MD trajectories via multiscale cell correlation (MCC).
+  io: "MD topology + trajectory + forces → multiscale entropy"
+  install: "pip install git+https://github.com/CinarogluLab/CodeEntropy.git"
+  claims:
+    - text: "Fork of CCPBioSim/CodeEntropy"
+      source: https://github.com/CinarogluLab/CodeEntropy
+  details: >
+    Maintained fork of CCPBioSim/CodeEntropy with performance improvements, fixes, and workflows for
+    large solvated protein–ligand binding-entropy trajectories across atom, residue, and whole-molecule
+    levels, coupled with waterEntropy for explicit solvent contributions.
+
+- id: waterentropy
+  name: waterEntropy
+  branch: entropy
+  step: "MD · Interfacial Water"
+  origin: Çınaroğlu Lab Fork
+  language: Python
+  license: MIT
+  icon: /images/software/waterentropy.svg
+  docs_url: https://waterentropy.readthedocs.io/
+  repo_url: https://github.com/CinarogluLab/waterEntropy
+  purpose: Accelerated calculation of vibrational and orientational entropy of interfacial water molecules from MD trajectories.
+  io: "MD topology + trajectory + forces → water entropy"
+  install: "pip install git+https://github.com/CinarogluLab/waterEntropy.git"
+  claims:
+    - text: "Accelerated fork of jkalayan/waterEntropy"
+      source: https://github.com/CinarogluLab/waterEntropy
+  details: >
+    Based on waterEntropy 2.2.0 and paired with our CodeEntropy fork. Identifies first-shell neighbors
+    via the relative angular distance (RAD) method, assigns hydrogen bonds, and computes translational,
+    rotational, and orientational water entropy with eliminated selection/copy bottlenecks.

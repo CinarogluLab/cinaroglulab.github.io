@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="8" fill="#FFF3DB"/>
+  <!-- Search x Scoring benchmark matrix (Select stage: amber #B45309) -->
+  <g stroke="#B45309" stroke-opacity="0.35" stroke-width="1.2">
+    <rect x="18" y="18" width="21" height="21" fill="#FFFFFF"/>
+    <rect x="39" y="18" width="21" height="21" fill="#FDE6B8"/>
+    <rect x="60" y="18" width="21" height="21" fill="#FFFFFF"/>
+    <rect x="81" y="18" width="21" height="21" fill="#F7C97E"/>
+    <rect x="18" y="39" width="21" height="21" fill="#FDE6B8"/>
+    <rect x="39" y="39" width="21" height="21" fill="#FFFFFF"/>
+    <rect x="60" y="39" width="21" height="21" fill="#B45309"/>
+    <rect x="81" y="39" width="21" height="21" fill="#FDE6B8"/>
+    <rect x="18" y="60" width="21" height="21" fill="#FFFFFF"/>
+    <rect x="39" y="60" width="21" height="21" fill="#F7C97E"/>
+    <rect x="60" y="60" width="21" height="21" fill="#FDE6B8"/>
+    <rect x="81" y="60" width="21" height="21" fill="#FFFFFF"/>
+    <rect x="18" y="81" width="21" height="21" fill="#FDE6B8"/>
+    <rect x="39" y="81" width="21" height="21" fill="#FFFFFF"/>
+    <rect x="60" y="81" width="21" height="21" fill="#FFFFFF"/>
+    <rect x="81" y="81" width="21" height="21" fill="#FDE6B8"/>
+  </g>
+  <!-- Pareto frontier -->
+  <path d="M22 94 C36 74, 48 60, 70.5 49.5 C83 43, 91 34, 98 25" stroke="#0C1726" stroke-width="3" stroke-linecap="round"/>
+  <!-- Winning configuration target -->
+  <circle cx="70.5" cy="49.5" r="11" stroke="#0C1726" stroke-width="2.6" fill="none"/>
+  <circle cx="70.5" cy="49.5" r="4" fill="#FFFFFF"/>
+</svg>

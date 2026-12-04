@@ -1,12 +1,21 @@
-# Newest first. The home page shows the first two.
-- date: 5 Jun 2024
-  text: 2218 Yurt İçi Doktora Sonrası Araştırma Burs Programı 2024 Yılı 1. Dönem Çağrısı başvuruya açıldı!
-  link_label: Detaylar
-  url: https://tubitak.gov.tr/tr/duyuru/bideb-2218-yurt-ici-doktora-sonrasi-arastirma-burs-programi-2024-yili-1-donem-cagrisi-basvuruya-aciliyor
-  image: https://tubitak.gov.tr/sites/default/files/styles/original/public/2024-06/2218_web.jpg.webp?itok=vMuC5vCu
+# Newest first. The home page shows the first three.
+- iso_date: "2026-12-04"
+  date: Dec 2026
+  category: Software
+  text: Launched dedicated documentation sites and our unified lab software directory covering LigMint, VinaVerse, Vina-ACO, VinaPick, waterEntropy, and CodeEntropy.
+  link_label: Explore lab software
+  url: /software/
 
-- date: 24 Apr 2024
-  text: MSCA Postdoctoral Fellowships Call 2024 - Open!
-  link_label: Read here
-  url: https://euraxess.ec.europa.eu/worldwide/india/news/msca-postdoctoral-fellowships-call-2024-open
-  image: https://euraxess.ec.europa.eu/sites/default/files/styles/oe_theme_medium_2x_no_crop/public/2024-04/MSCA%20Postdoctoral%20Fellowships%20Call%202024%20-%20Open%21%281%29.png
+- iso_date: "2026-11-15"
+  date: Nov 2026
+  category: Release
+  text: Released VinaVerse, Vina-ACO, and VinaPick—bringing 16 AutoDock Vina-family search algorithms, 13 scoring functions, ACO global search, and Bayesian configuration selection into one reproducible benchmarking stack.
+  link_label: Browse on GitHub
+  url: https://github.com/CinarogluLab
+
+- iso_date: "2026-10-20"
+  date: Oct 2026
+  category: Release
+  text: Released LigMint, a deterministic 3D ligand preparation pipeline using per-atom MolGpKa protonation and MMFF94s minimization with optional NVIDIA GPU acceleration.
+  link_label: LigMint documentation
+  url: https://cinaroglulab.github.io/LigMint/

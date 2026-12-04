@@ -1,14 +1,15 @@
-# `open: true` shows an "Open" tag; `note` may contain HTML.
+last_reviewed: "2026-12"
 positions:
   - kicker: Master's · Scholarship
-    title: TÜBİTAK 3501 project
+    title: TÜBİTAK 3501 Project
     open: true
-    body: We are looking for master’s students to join our TÜBİTAK 3501 project as scholarship holders.
+    body: We are looking for motivated master's students to join our TÜBİTAK 3501 project on molecular modeling and binding thermodynamics as scholarship holders.
+    details: Rolling review. Background in bioengineering, chemistry, molecular biology, physics, or computer science is welcome.
   - kicker: Postdoctoral Research Associates
     title: Postdocs
     open: false
-    body: Our group currently does not have an opening for a postdoc.
-    note: <a href="https://marie-sklodowska-curie-actions.ec.europa.eu/news/msca-opens-eu417-million-call-for-postdoctoral-fellowships" target="_blank" rel="noopener">Marie Skłodowska-Curie Actions</a> opens €417 million call for Postdoc Fellowships. The deadline to apply is 11 September 2024.
+    body: We do not currently have a funded internal postdoctoral opening, but we gladly support strong external fellowship applications.
+    details: Prospective fellows interested in applying through TÜBİTAK 2218 or Marie Skłodowska-Curie Actions (MSCA) Postdoctoral Fellowships are encouraged to reach out early with a brief research pitch.
 
 apply_documents:
   - CV
