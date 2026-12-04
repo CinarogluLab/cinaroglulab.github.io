@@ -7,11 +7,7 @@
   paragraphs:
     - We use explicit-solvent molecular dynamics simulations and statistical mechanics to map how conformational ensembles, loop rearrangements, and point mutations govern biomolecular recognition and signaling.
     - By benchmarking computed binding enthalpies and entropies against isothermal titration calorimetry (ITC) data, we pinpoint sampling bottlenecks and force-field errors—applying these insights to targets in oncology, antimicrobial resistance, and viral disease.
-  software_links:
-    - name: CodeEntropy
-      url: /software/#codeentropy
-    - name: waterEntropy
-      url: /software/#waterentropy
+
   references:
     - text: Çınaroğlu, S.S., & Biggin, P.C. (2023). Journal of Chemical Information and Modeling, 63(19), 6095–6108.
       doi: https://doi.org/10.1021/acs.jcim.3c01041
@@ -26,15 +22,7 @@
   paragraphs:
     - We develop open-source computational pipelines spanning 3D ligand preparation (LigMint), multi-algorithm molecular docking (VinaVerse and Vina-ACO), and Bayesian engine selection (VinaPick) to make virtual screening faster and statistically rigorous.
     - Alongside method development, we apply structure-based design, MM-GBSA rescoring, and QSAR modeling to identify and optimize small-molecule inhibitors against challenging protein targets, including metalloproteins and bromodomains.
-  software_links:
-    - name: LigMint
-      url: /software/#ligmint
-    - name: VinaVerse
-      url: /software/#vinaverse
-    - name: Vina-ACO
-      url: /software/#vina-aco
-    - name: VinaPick
-      url: /software/#vinapick
+
   references:
     - text: Çınaroğlu, S.S., & Timuçin, E. (2019). Journal of Chemical Information and Modeling, 59(9), 3846–3859.
       doi: https://doi.org/10.1021/acs.jcim.9b00346
@@ -49,11 +37,7 @@
   paragraphs:
     - Synthetic host–guest systems such as cucurbit[7]uril capture key physics of protein–ligand recognition—desolvation, electrostatics, and conformational strain—at a fraction of the computational cost, enabling exhaustive sampling and rigorous comparison with calorimetry.
     - We use these model systems alongside bromodomain–ligand benchmarks to evaluate force fields, explicit water models (TIP3P through TIP7P and OPC), and multiscale entropy methods, directly improving free-energy predictions for biological targets.
-  software_links:
-    - name: waterEntropy
-      url: /software/#waterentropy
-    - name: CodeEntropy
-      url: /software/#codeentropy
+
   references:
     - text: Çınaroğlu, S.S., & Biggin, P.C. (2021). The Journal of Physical Chemistry B, 125(6), 1558–1567.
       doi: https://doi.org/10.1021/acs.jpcb.0c11383
