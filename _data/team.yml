@@ -51,27 +51,44 @@ investigators:
         advisor_url: https://www.nottingham.ac.uk/medicine/people/stewart.martin
 
 students:
+  - name: Perge Bilgesu Tosunoğlu
+    role: PhD Student in Biotechnology
+    education: M.Sc. Molecular Biology and Genetics, İzmir Institute of Technology
+    education: B.Sc. Molecular Biology and Genetics, İzmir Institute of Technology
+    photo: 
   - name: İpek Sarıbal
-    role: M.Sc. Student
+    role: M.Sc. Student in Biotechnology
     education: B.Sc. Molecular Biology and Genetics, Muğla Sıtkı Koçman University
     photo: ipek.jpg
   - name: Ege Altun
-    role: M.Eng. Student
+    role: M.Eng. Student in Bioengineering
     education: B.Eng. Bioengineering, Ege University
     photo: ege_altun.jpg
   - name: Asude Sezer
-    role: M.Eng. Student
+    role: M.Eng. Student in Bioengineering
     education: B.Eng. Bioengineering, Ege University
     photo: asude.jpeg
-  - name: Birsen Yurtdaş
-    role: B.Eng. Student
-    photo: birsen.jpg
-  - name: Ece Yiğit
-    role: B.Eng. Student
-    photo: ece.jpg
-  - name: Hatice Zülal Bulut
-    role: B.Eng. Student
-    photo: zulal.jpg
-  - name: Rojin Alpaslan
-    role: B.Eng. Student
-    photo: rojin.jpg
+  - name: Pakize Çelik
+    role: M.Eng. Student in Bioengineering
+    education: B.Eng. Bioengineering, İzmir Institute of Technology
+    photo:     
+  - name: Abdülkadir Kaya
+    role: M.Eng. Student in Bioengineering
+    education: B.Eng. Bioengineering, Ege University
+    photo: 
+  - name: Alican Şentürk
+    role: M.Eng. Student in Bioengineering
+    education: B.Eng. Bioengineering, Ege University
+    photo: 
+  - name: Beyza Bayram
+    role: M.Eng. Student in Bioengineering
+    education: B.Eng. Bioengineering, Ege University
+    photo: 
+  - name: Başak Karaldı
+    role: M.Eng. Student in Bioengineering
+    education: B.Eng. Bioengineering, Alanya Alaaddin Keykubat University
+    photo: 
+  - name: Kaan Berk Dağdevir
+    role: M.Eng. Student in Bioengineering
+    education: B.Eng. Bioengineering, Manisa Celal Bayar University
+    photo: 
