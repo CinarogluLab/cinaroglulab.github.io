@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Classroom QR Projector</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./config.js"></script>
+  <script src="./vendor/qrcode.min.js"></script>
+  <style>
+    body.projector {
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+      text-align: center;
+    }
+    .proj-header { margin-bottom: 16px; }
+    .proj-course { font-size: 1.6rem; font-weight: 800; color: #0f172a; }
+    .proj-sub { font-size: 1.05rem; color: #475569; margin-top: 4px; }
+    .qr-frame {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 20px;
+      border: 4px solid #0f172a;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #qrCanvas {
+      width: min(62vh, 80vw, 520px);
+      height: min(62vh, 80vw, 520px);
+      image-rendering: pixelated;
+    }
+    .proj-timer {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-top: 16px;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+    }
+    .bar-track {
+      width: min(62vh, 80vw, 520px);
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px auto 0;
+    }
+    .bar-fill { height: 100%; background: #2563eb; width: 100%; transition: width 0.2s linear; }
+    .rot-track {
+      width: min(62vh, 80vw, 520px);
+      height: 6px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px auto 0;
+    }
+    .rot-fill { height: 100%; background: #16a34a; width: 100%; }
+    .standby-box { padding: 48px 36px; border: 3px dashed #cbd5e1; border-radius: 20px; max-width: 600px; }
+    .standby-title { font-size: 2rem; font-weight: 800; color: #0f172a; margin-bottom: 10px; }
+    .proj-footer { margin-top: 18px; font-size: 0.95rem; color: #64748b; }
+  </style>
+</head>
+<body class="projector">
+  <div class="proj-header">
+    <div class="proj-course" id="courseTitle">Connecting to classroom session...</div>
+    <div class="proj-sub" id="sessionSub"></div>
+  </div>
+
+  <div id="activeArea" class="hidden">
+    <div class="qr-frame">
+      <canvas id="qrCanvas"></canvas>
+    </div>
+    <div class="proj-timer" id="countdownText">--:--</div>
+    <div class="bar-track"><div class="bar-fill" id="windowBar"></div></div>
+    <div class="rot-track"><div class="rot-fill" id="rotBar"></div></div>
+    <div class="proj-footer">
+      Scan with your phone camera &bull; QR rotates every <strong id="rotSecLabel">5</strong>s &bull;
+      First time? Visit <strong id="enrollUrlLabel"></strong>
+    </div>
+  </div>
+
+  <div id="standbyArea" class="standby-box">
+    <div class="standby-title" id="standbyTitle">Attendance Standby</div>
+    <div class="proj-sub" id="standbyMsg">Waiting for instructor to start the next attendance check.</div>
+    <div class="proj-footer" style="margin-top:20px;">
+      Students: enroll once at <strong id="standbyEnrollUrl"></strong>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const API = (window.ATTENDANCE_API_BASE || '').replace(/\/+$/, '');
+      const params = new URLSearchParams(location.search);
+      const hashParams = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+      const SESSION_ID = params.get('session') || '';
+      // Prefer #pair= fragment (never sent to GitHub Pages servers); fallback to ?pair= if pasted manually
+      const PAIR = hashParams.get('pair') || params.get('pair') || '';
+
+      if (PAIR || location.hash) {
+        try {
+          history.replaceState(null, '', location.pathname + '?session=' + encodeURIComponent(SESSION_ID));
+        } catch (_) {}
+      }
+
+      // Strictly use ONLY the scoped projector token (NEVER fall back to teacher admin token!)
+      const tokenKey = 'att_proj_tok_' + SESSION_ID;
+      let authToken = sessionStorage.getItem(tokenKey) || '';
+      let clockOffsetMs = 0;
+      let pagesBaseUrl = location.href.replace(/\/[^/]*$/, '');
+      let activeCp = null;
+      let tokenMap = new Map();
+      let lastRenderedSlot = -1;
+      let stopped = false;
+      let syncInFlight = false;
+      let lastSyncAt = 0;
+
+      function clearDisplay(title, msg) {
+        activeCp = null;
+        tokenMap = new Map();
+        lastRenderedSlot = -1;
+        document.getElementById('activeArea').classList.add('hidden');
+        document.getElementById('standbyArea').classList.remove('hidden');
+        document.getElementById('standbyTitle').textContent = title;
+        document.getElementById('standbyMsg').textContent = msg;
+      }
+
+      async function ensurePaired() {
+        if (!SESSION_ID) {
+          stopped = true;
+          clearDisplay('Missing Session ID', 'Open the projector link from the Instructor Dashboard.');
+          return false;
+        }
+        if (PAIR) {
+          const res = await fetch(API + '/api/projector/' + encodeURIComponent(SESSION_ID) + '/pair', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pair: PAIR }),
+          });
+          if (!res.ok) {
+            stopped = true;
+            clearDisplay('Invalid Pairing Link', 'Copy a fresh Podium Link from the Instructor Dashboard.');
+            return false;
+          }
+          const data = await res.json();
+          authToken = data.token;
+          sessionStorage.setItem(tokenKey, authToken);
+        }
+        if (!authToken) {
+          stopped = true;
+          clearDisplay('Authorization Required', 'Open this projector via the Instructor Dashboard or Podium Link.');
+          return false;
+        }
+        return true;
+      }
+
+      async function syncState() {
+        if (stopped || !authToken || syncInFlight) return;
+        syncInFlight = true;
+        lastSyncAt = Date.now();
+        try {
+          const t0 = Date.now();
+          const res = await fetch(API + '/api/projector/' + encodeURIComponent(SESSION_ID) + '/state', {
+            cache: 'no-store',
+            headers: { 'Authorization': 'Bearer ' + authToken },
+          });
+          const t1 = Date.now();
+          if (res.status === 403 || res.status === 404) {
+            stopped = true;
+            sessionStorage.removeItem(tokenKey);
+            clearDisplay('Authorization Revoked', 'This podium link was revoked or expired. Open a fresh link from the Instructor Dashboard.');
+            return;
+          }
+          if (!res.ok) return;
+          const data = await res.json();
+          clockOffsetMs = data.serverTimeMs - Math.round((t0 + t1) / 2);
+          pagesBaseUrl = (data.pagesBaseUrl || pagesBaseUrl).replace(/\/+$/, '');
+
+          document.getElementById('courseTitle').textContent = data.session.courseCode + ' — ' + data.session.courseName;
+          document.getElementById('sessionSub').textContent = data.session.title + (data.activeCheckpoint ? (' • Check #' + data.activeCheckpoint.seq) : '');
+          document.getElementById('enrollUrlLabel').textContent = pagesBaseUrl + '/enroll.html';
+          document.getElementById('standbyEnrollUrl').textContent = pagesBaseUrl + '/enroll.html';
+
+          if (data.session.status === 'ended') stopped = true;
+
+          if (data.activeCheckpoint) {
+            const changed = !activeCp || activeCp.id !== data.activeCheckpoint.id;
+            activeCp = data.activeCheckpoint;
+            if (changed) {
+              tokenMap = new Map();
+              lastRenderedSlot = -1;
+            }
+            for (const item of (activeCp.slotTokens || [])) {
+              tokenMap.set(item.slot, item.token);
+            }
+            document.getElementById('rotSecLabel').textContent = String(activeCp.rotationSec);
+            document.getElementById('activeArea').classList.remove('hidden');
+            document.getElementById('standbyArea').classList.add('hidden');
+          } else {
+            clearDisplay(
+              data.session.status === 'ended' ? 'Session Ended' : 'Attendance Standby',
+              data.session.status === 'ended'
+                ? 'This class session has finished.'
+                : 'Waiting for instructor to start the next attendance check.'
+            );
+          }
+        } catch (err) {
+          console.warn('Projector sync failed (will retry):', err);
+        } finally {
+          syncInFlight = false;
+        }
+      }
+
+      async function tick() {
+        if (!activeCp) return;
+        const now = Date.now() + clockOffsetMs;
+        const remainingMs = activeCp.closesAt - now;
+        if (remainingMs <= 0) {
+          clearDisplay('Check Closed', 'Attendance window has closed.');
+          syncState();
+          return;
+        }
+
+        const totalMs = Math.max(1000, activeCp.closesAt - activeCp.openedAt);
+        const secs = Math.ceil(remainingMs / 1000);
+        const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+        const ss = String(secs % 60).padStart(2, '0');
+        document.getElementById('countdownText').textContent = 'Check #' + activeCp.seq + '  •  ' + mm + ':' + ss;
+        document.getElementById('windowBar').style.width = Math.max(0, Math.min(100, (remainingMs / totalMs) * 100)) + '%';
+
+        const periodMs = activeCp.rotationSec * 1000;
+        const slot = Math.floor(now / periodMs);
+        const slotElapsed = now - slot * periodMs;
+        document.getElementById('rotBar').style.width = Math.max(0, Math.min(100, ((periodMs - slotElapsed) / periodMs) * 100)) + '%';
+
+        if (slot !== lastRenderedSlot) {
+          const token = tokenMap.get(slot);
+          if (!token) {
+            if (!syncInFlight && Date.now() - lastSyncAt > 2000) syncState();
+            return;
+          }
+          lastRenderedSlot = slot;
+          try {
+            const url = pagesBaseUrl + '/c.html#' + token;
+            await QRCode.toCanvas(document.getElementById('qrCanvas'), url, {
+              width: 520,
+              margin: 2,
+              errorCorrectionLevel: 'M',
+              color: { dark: '#000000', light: '#ffffff' }
+            });
+          } catch (e) {
+            console.error('QR render error:', e);
+          }
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !stopped) syncState();
+      });
+
+      (async () => {
+        const ok = await ensurePaired();
+        if (!ok) return;
+        await syncState();
+        setInterval(tick, 150);
+        // Poll every 4s when idle so newly launched checks pop up fast; every 10s when active to refresh the 30s token buffer
+        setInterval(() => {
+          if (stopped) return;
+          const interval = activeCp ? 10000 : 4000;
+          if (Date.now() - lastSyncAt >= interval) syncState();
+        }, 2000);
+      })();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enroll Your Phone — Classroom Attendance</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./config.js"></script>
+  <script src="./vendor/simplewebauthn-browser.js"></script>
+</head>
+<body>
+  <div class="narrow">
+    <div class="card">
+      <h1>Enroll Your Phone</h1>
+      <p class="muted">
+        One-time setup. Verify your school email with the 6-digit code shown by your instructor, then tap once to save your Passkey (Face ID / fingerprint / device PIN).
+      </p>
+
+      <div id="modeTabs" class="tabs" style="margin-bottom:14px">
+        <button class="tab-btn active" id="modeClassBtn" type="button">In-Class Code</button>
+        <button class="tab-btn" id="modeEmailBtn" type="button">Email Code (OTP)</button>
+      </div>
+
+      <div id="msgBox"></div>
+
+      <!-- MODE A: IN-CLASS CODE (DEFAULT, ZERO EMAIL NEEDED) -->
+      <div id="classMode">
+        <label for="classEmailInput">School Email Address</label>
+        <input id="classEmailInput" type="email" autocomplete="email" placeholder="student@ogrenci.ege.edu.tr" />
+        <label for="classCodeInput">6-Digit In-Class Code (from instructor)</label>
+        <input id="classCodeInput" type="text" inputmode="numeric" maxlength="7" placeholder="482 915" />
+        <label for="classDeviceLabel">Device Name (optional)</label>
+        <input id="classDeviceLabel" type="text" placeholder="e.g. Selim's iPhone" />
+        <button id="classVerifyBtn" class="btn" style="width:100%">Step 1: Verify Code</button>
+      </div>
+
+      <!-- MODE B: EMAIL OTP (OPTIONAL) -->
+      <div id="emailMode" class="hidden">
+        <div id="step1">
+          <label for="emailInput">School Email Address</label>
+          <input id="emailInput" type="email" autocomplete="email" placeholder="student@ogrenci.ege.edu.tr" />
+          <button id="sendOtpBtn" style="width:100%">Send Verification Code</button>
+        </div>
+
+        <div id="step2" class="hidden">
+          <p class="muted" id="step2Info"></p>
+          <label for="otpInput">6-Digit Email Code</label>
+          <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
+          <label for="emailDeviceLabel">Device Name (optional)</label>
+          <input id="emailDeviceLabel" type="text" placeholder="e.g. My iPhone" />
+          <button id="verifyOtpBtn" class="btn" style="width:100%">Step 1: Verify Code</button>
+          <button id="backBtn" class="btn-secondary" style="width:100%; margin-top:8px">Use a different email</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 (SHARED): DIRECT USER-GESTURE PASSKEY CREATION (100% iOS SAFARI RELIABLE!) -->
+      <div id="passkeyStep" class="hidden">
+        <div class="alert alert-info">
+          Code verified! Tap the button below to save your Passkey using Face ID, fingerprint, or device PIN.
+        </div>
+        <button id="createPasskeyBtn" class="btn-green" style="width:100%; padding:14px; font-size:1.05rem">
+          Step 2: Create Passkey Now
+        </button>
+        <button id="refreshChallengeBtn" class="btn-secondary hidden" style="width:100%; margin-top:8px">
+          Refresh Prompt (if cancelled)
+        </button>
+      </div>
+
+      <div id="step3" class="hidden">
+        <div class="alert alert-success" id="doneMessage"></div>
+        <p class="muted">
+          Next time your instructor projects a QR code, scan it with your phone's built-in camera.
+        </p>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <a href="./index.html" class="muted">Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const API = (window.ATTENDANCE_API_BASE || '').replace(/\/+$/, '');
+      const msgBox = document.getElementById('msgBox');
+      const modeTabs = document.getElementById('modeTabs');
+      const classMode = document.getElementById('classMode');
+      const emailMode = document.getElementById('emailMode');
+      const step1 = document.getElementById('step1');
+      const step2 = document.getElementById('step2');
+      const passkeyStep = document.getElementById('passkeyStep');
+      const step3 = document.getElementById('step3');
+      const createPasskeyBtn = document.getElementById('createPasskeyBtn');
+      const refreshChallengeBtn = document.getElementById('refreshChallengeBtn');
+
+      let currentEmail = '';
+      let enrollToken = '';
+      let activeDeviceLabel = '';
+      let pendingChallenge = null; // { challengeId, options } prefetched BEFORE the click gesture!
+
+      function showMsg(kind, text) {
+        msgBox.innerHTML = '<div class="alert alert-' + kind + '">' + String(text).replace(/</g, '&lt;') + '</div>';
+      }
+      function clearMsg() { msgBox.innerHTML = ''; }
+
+      document.getElementById('modeClassBtn').addEventListener('click', () => {
+        clearMsg();
+        document.getElementById('modeClassBtn').classList.add('active');
+        document.getElementById('modeEmailBtn').classList.remove('active');
+        classMode.classList.remove('hidden');
+        emailMode.classList.add('hidden');
+      });
+
+      document.getElementById('modeEmailBtn').addEventListener('click', () => {
+        clearMsg();
+        document.getElementById('modeEmailBtn').classList.add('active');
+        document.getElementById('modeClassBtn').classList.remove('active');
+        emailMode.classList.remove('hidden');
+        classMode.classList.add('hidden');
+      });
+
+      function getOrCreateDeviceMarker() {
+        const key = 'att_device_marker_v1';
+        try {
+          let v = localStorage.getItem(key);
+          if (!v) {
+            const bytes = new Uint8Array(16);
+            crypto.getRandomValues(bytes);
+            v = Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+            localStorage.setItem(key, v);
+          }
+          return v;
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function enterPasskeyStep(challengeId, options, deviceLabel) {
+        pendingChallenge = { challengeId, options };
+        activeDeviceLabel = deviceLabel || navigator.platform || 'Phone';
+        clearMsg();
+        modeTabs.classList.add('hidden');
+        classMode.classList.add('hidden');
+        emailMode.classList.add('hidden');
+        passkeyStep.classList.remove('hidden');
+        createPasskeyBtn.classList.remove('hidden');
+        createPasskeyBtn.disabled = false;
+        refreshChallengeBtn.classList.add('hidden');
+      }
+
+      // Synchronous WebAuthn call inside direct click handler -> zero iOS Safari user-gesture expiration!
+      createPasskeyBtn.addEventListener('click', async () => {
+        if (!pendingChallenge) return;
+        clearMsg();
+        if (!window.SimpleWebAuthnBrowser || !window.PublicKeyCredential) {
+          return showMsg('error', 'Passkeys require iOS Safari or Android Chrome over HTTPS.');
+        }
+        const ch = pendingChallenge;
+        createPasskeyBtn.disabled = true;
+        try {
+          const attResp = await window.SimpleWebAuthnBrowser.startRegistration({ optionsJSON: ch.options });
+          showMsg('info', 'Saving your passkey...');
+
+          const finRes = await fetch(API + '/api/student/passkey/register/finish', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + enrollToken,
+            },
+            body: JSON.stringify({
+              challengeId: ch.challengeId,
+              deviceLabel: activeDeviceLabel,
+              deviceMarker: getOrCreateDeviceMarker(),
+              response: attResp,
+            }),
+          });
+          const finData = await finRes.json();
+          if (!finRes.ok) throw new Error(finData.error || 'Passkey registration failed.');
+
+          pendingChallenge = null;
+          enrollToken = '';
+          clearMsg();
+          passkeyStep.classList.add('hidden');
+          step3.classList.remove('hidden');
+          document.getElementById('doneMessage').textContent = finData.message;
+        } catch (err) {
+          pendingChallenge = null;
+          createPasskeyBtn.classList.add('hidden');
+          refreshChallengeBtn.classList.remove('hidden');
+          showMsg('warn', ((err && err.message) ? err.message : 'Passkey prompt cancelled.') + ' Tap "Refresh Prompt" below to try again.');
+        }
+      });
+
+      refreshChallengeBtn.addEventListener('click', async () => {
+        clearMsg();
+        refreshChallengeBtn.disabled = true;
+        try {
+          const res = await fetch(API + '/api/student/passkey/retry', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + enrollToken },
+          });
+          const data = await res.json();
+          if (!res.ok) return showMsg('error', data.error || 'Enrollment session expired. Reload the page.');
+          pendingChallenge = { challengeId: data.challengeId, options: data.options };
+          refreshChallengeBtn.classList.add('hidden');
+          createPasskeyBtn.classList.remove('hidden');
+          createPasskeyBtn.disabled = false;
+        } catch (_) {
+          showMsg('error', 'Could not refresh prompt.');
+        } finally {
+          refreshChallengeBtn.disabled = false;
+        }
+      });
+
+      // --- MODE A: IN-CLASS ENROLLMENT CODE ---
+      document.getElementById('classVerifyBtn').addEventListener('click', async () => {
+        clearMsg();
+        const email = document.getElementById('classEmailInput').value.trim();
+        const code = document.getElementById('classCodeInput').value.replace(/\s+/g, '').trim();
+        const deviceLabel = document.getElementById('classDeviceLabel').value.trim();
+        if (!email || !code) return showMsg('error', 'Enter your school email and the 6-digit code.');
+        const btn = document.getElementById('classVerifyBtn');
+        btn.disabled = true;
+        try {
+          const res = await fetch(API + '/api/student/enroll/code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, code }),
+          });
+          const data = await res.json();
+          if (!res.ok) return showMsg('error', data.error || 'Could not verify code.');
+          enrollToken = data.enrollToken;
+          enterPasskeyStep(data.challengeId, data.options, deviceLabel);
+        } catch (e) {
+          showMsg('error', 'Network error while verifying code.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // --- MODE B: EMAIL OTP ---
+      document.getElementById('sendOtpBtn').addEventListener('click', async () => {
+        clearMsg();
+        const email = document.getElementById('emailInput').value.trim();
+        if (!email) return showMsg('error', 'Please enter your school email.');
+        const btn = document.getElementById('sendOtpBtn');
+        btn.disabled = true;
+        try {
+          const res = await fetch(API + '/api/student/otp/request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+          });
+          const data = await res.json();
+          if (!res.ok) return showMsg('error', data.error || 'Could not send code.');
+          currentEmail = email;
+          step1.classList.add('hidden');
+          step2.classList.remove('hidden');
+          let info = data.message || ('If ' + email + ' is on the roster, a code was sent.');
+          if (data.devOtp) {
+            info += ' [DEV OTP: ' + data.devOtp + ']';
+            document.getElementById('otpInput').value = data.devOtp;
+          }
+          document.getElementById('step2Info').textContent = info;
+        } catch (e) {
+          showMsg('error', 'Network error while requesting code.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('backBtn').addEventListener('click', () => {
+        clearMsg();
+        step2.classList.add('hidden');
+        step1.classList.remove('hidden');
+      });
+
+      document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
+        clearMsg();
+        const code = document.getElementById('otpInput').value.trim();
+        if (!code) return showMsg('error', 'Enter the 6-digit code.');
+        const btn = document.getElementById('verifyOtpBtn');
+        btn.disabled = true;
+        try {
+          const res = await fetch(API + '/api/student/otp/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: currentEmail, code }),
+          });
+          const data = await res.json();
+          if (!res.ok) return showMsg('error', data.error || 'Code verification failed.');
+          enrollToken = data.enrollToken;
+          enterPasskeyStep(data.challengeId, data.options, document.getElementById('emailDeviceLabel').value.trim());
+        } catch (err) {
+          showMsg('error', 'Network error verifying code.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Classroom Check-In</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./config.js"></script>
+  <script src="./vendor/simplewebauthn-browser.js"></script>
+</head>
+<body>
+  <div class="narrow">
+    <div class="card" style="text-align:center">
+      <h1 id="statusHeading">Verifying QR Code...</h1>
+      <p class="muted" id="statusSub">Confirm with your Passkey when prompted.</p>
+      <div id="statusBox" style="margin-top:16px"></div>
+
+      <div id="actionArea" class="hidden" style="margin-top:16px">
+        <button id="authBtn" class="btn-green" style="width:100%; padding:14px; font-size:1.05rem">
+          Confirm Presence with Passkey
+        </button>
+      </div>
+
+      <div style="margin-top:20px; font-size:0.9rem">
+        <a href="./enroll.html">First time? Enroll your phone</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const API = (window.ATTENDANCE_API_BASE || '').replace(/\/+$/, '');
+      const heading = document.getElementById('statusHeading');
+      const sub = document.getElementById('statusSub');
+      const box = document.getElementById('statusBox');
+      const actionArea = document.getElementById('actionArea');
+      const authBtn = document.getElementById('authBtn');
+
+      const rawToken = (location.hash || '').replace(/^#/, '').trim();
+      if (location.hash) {
+        try { history.replaceState(null, '', location.pathname); } catch (_) {}
+      }
+
+      function getOrCreateDeviceMarker() {
+        const key = 'att_device_marker_v1';
+        try {
+          let v = localStorage.getItem(key);
+          if (!v) {
+            const bytes = new Uint8Array(16);
+            crypto.getRandomValues(bytes);
+            v = Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+            localStorage.setItem(key, v);
+          }
+          return v;
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function setBanner(kind, text) {
+        box.innerHTML = '<div class="alert alert-' + kind + '">' + String(text).replace(/</g, '&lt;') + '</div>';
+      }
+
+      let pendingStart = null;
+
+      async function runPasskey() {
+        if (!pendingStart) return;
+        authBtn.disabled = true;
+        try {
+          heading.textContent = 'Confirm Your Identity';
+          sub.textContent = pendingStart.courseCode + ' — Check #' + pendingStart.checkpointSeq;
+          setBanner('info', 'Approve with Face ID, fingerprint, or device PIN...');
+
+          const assertion = await window.SimpleWebAuthnBrowser.startAuthentication({
+            optionsJSON: pendingStart.options,
+          });
+
+          const finRes = await fetch(API + '/api/checkin/finish', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              challengeId: pendingStart.challengeId,
+              response: assertion,
+            }),
+          });
+          const finData = await finRes.json();
+          if (!finRes.ok || finData.status === 'rejected' || finData.ok === false) {
+            actionArea.classList.add('hidden');
+            heading.textContent = finData.status === 'rejected' ? 'Submission Rejected' : 'Check-In Failed';
+            if (finData.studentName) {
+              sub.textContent = finData.studentName + ' • ' + finData.courseCode + ' Check #' + finData.checkpointSeq;
+            }
+            setBanner('error', finData.message || finData.error || 'Could not complete check-in.');
+            return;
+          }
+
+          actionArea.classList.add('hidden');
+          heading.textContent = finData.status === 'pending_visual' ? 'Submitted (Pending Confirmation)' : 'Checked In!';
+          sub.textContent = finData.studentName + ' • ' + finData.courseCode + ' Check #' + finData.checkpointSeq;
+          setBanner(finData.status === 'pending_visual' ? 'warn' : 'success', finData.message);
+        } catch (err) {
+          heading.textContent = 'Tap Below to Confirm';
+          setBanner('warn', (err && err.message) ? err.message : 'Tap the button below to trigger your passkey.');
+          actionArea.classList.remove('hidden');
+          authBtn.disabled = false;
+        }
+      }
+
+      authBtn.addEventListener('click', runPasskey);
+
+      async function init() {
+        if (!rawToken) {
+          heading.textContent = 'Scan the Classroom QR Code';
+          sub.textContent = 'Point your phone camera at the QR code projected by your instructor.';
+          return;
+        }
+        if (!window.SimpleWebAuthnBrowser || !window.PublicKeyCredential) {
+          heading.textContent = 'Unsupported Browser';
+          setBanner('error', 'Passkeys require iOS Safari or Android Chrome over HTTPS.');
+          return;
+        }
+
+        try {
+          const res = await fetch(API + '/api/checkin/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              token: rawToken,
+              deviceMarker: getOrCreateDeviceMarker(),
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            heading.textContent = 'QR Not Accepted';
+            sub.textContent = 'Scan the live QR code on the projector again.';
+            setBanner('error', data.error || 'QR code invalid or expired.');
+            return;
+          }
+
+          pendingStart = data;
+          actionArea.classList.remove('hidden');
+          await runPasskey();
+        } catch (e) {
+          heading.textContent = 'Connection Error';
+          setBanner('error', 'Could not reach the attendance API.');
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

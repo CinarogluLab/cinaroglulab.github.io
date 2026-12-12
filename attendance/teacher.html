@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Instructor Dashboard — Classroom Attendance</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./config.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="between" style="margin-bottom:18px">
+      <div>
+        <h1 style="margin:0">Classroom Attendance</h1>
+        <div class="muted" id="teacherGreeting">Instructor Console</div>
+      </div>
+      <div class="row">
+        <a href="./enroll.html" class="btn btn-secondary btn-sm" target="_blank">Student Enroll Link</a>
+        <button id="logoutBtn" class="btn-secondary btn-sm hidden">Log Out</button>
+      </div>
+    </div>
+
+    <div id="globalAlert"></div>
+
+    <!-- AUTH VIEW -->
+    <div id="authSection" class="narrow hidden" style="margin-top:10px">
+      <div class="card">
+        <h2 id="authTitle">Instructor Login</h2>
+        <p class="muted" id="authSub">Sign in to manage courses and launch rotating QR attendance checks.</p>
+        <div id="nameWrap" class="hidden">
+          <label for="authName">Your Name</label>
+          <input id="authName" type="text" placeholder="Prof. Cinaroglu" />
+        </div>
+        <div id="setupTokenWrap" class="hidden">
+          <label for="authSetupToken">Setup Token (from `wrangler secret put SETUP_TOKEN`)</label>
+          <input id="authSetupToken" type="password" placeholder="Required for initial setup" />
+        </div>
+        <label for="authEmail">Email</label>
+        <input id="authEmail" type="email" placeholder="you@school.edu" />
+        <label for="authPass">Password</label>
+        <input id="authPass" type="password" placeholder="Strong password (min 12 chars in prod)" />
+        <button id="authSubmitBtn" style="width:100%">Continue</button>
+      </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="appSection" class="hidden">
+      <div class="card">
+        <div class="between">
+          <div class="row" style="flex:1; min-width:260px">
+            <div style="flex:1; min-width:220px">
+              <label for="courseSelect">Active Course</label>
+              <select id="courseSelect" style="margin:0"></select>
+            </div>
+          </div>
+          <div class="row">
+            <button id="toggleNewCourseBtn" class="btn-secondary btn-sm">+ New Course</button>
+          </div>
+        </div>
+
+        <div id="newCourseForm" class="hidden" style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border)">
+          <h3>Create Course</h3>
+          <div class="grid-2">
+            <div>
+              <label>Course Code</label>
+              <input id="ncCode" placeholder="BIO101" />
+            </div>
+            <div>
+              <label>Course Name</label>
+              <input id="ncName" placeholder="Molecular Biology" />
+            </div>
+            <div>
+              <label>QR Rotation Speed</label>
+              <select id="ncRot">
+                <option value="5" selected>5 seconds (10s max validity — strong anti-WhatsApp)</option>
+                <option value="10">10 seconds (20s max validity — large hall / accessibility)</option>
+              </select>
+            </div>
+            <div>
+              <label>Default Check Window (seconds)</label>
+              <input id="ncWin" type="number" value="90" min="30" max="300" />
+            </div>
+            <div>
+              <label>Spot-Check Sample Size</label>
+              <input id="ncSpot" type="number" value="3" min="1" max="10" />
+            </div>
+            <div>
+              <label>Optional School Wi-Fi IP / CIDRs (advisory unless "Hold flagged" checked below)</label>
+              <input id="ncCidrs" placeholder="Leave blank if students use cellular" />
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px">
+            <label style="display:flex;align-items:center;margin:0;color:var(--text)">
+              <input type="checkbox" id="ncStrict" /> Strict Mode (all submissions stay pending until you confirm visually)
+            </label>
+            <label style="display:flex;align-items:center;margin:0;color:var(--text)">
+              <input type="checkbox" id="ncFlagToPending" /> Hold flagged check-ins (off-campus IP / relay / shared browser) as pending until confirmed
+            </label>
+            <label style="display:flex;align-items:center;margin:0;color:var(--text)">
+              <input type="checkbox" id="ncRequireApproval" checked /> Require instructor approval on first-time device enrollment (always enforced for In-Class Codes)
+            </label>
+          </div>
+          <div class="row">
+            <button id="createCourseBtn" class="btn-green">Create Course</button>
+            <button id="cancelNewCourseBtn" class="btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="courseWorkspace" class="hidden">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="sessions">Live Sessions &amp; QR</button>
+          <button class="tab-btn" data-tab="roster">Roster &amp; Passkeys <span id="pendingBadge" class="badge badge-amber hidden">0</span></button>
+          <button class="tab-btn" data-tab="report">Attendance Report &amp; CSV</button>
+        </div>
+
+        <!-- TAB 1: SESSIONS -->
+        <div id="tab-sessions">
+          <div class="grid-2">
+            <div class="card">
+              <h2>Start New Class Session</h2>
+              <label>Session Title</label>
+              <input id="newSessionTitle" placeholder="Week 5 — Lecture" />
+              <label style="display:flex;align-items:center;color:var(--text);margin-bottom:10px">
+                <input type="checkbox" id="randEnabled" checked />
+                Enable Random Check Assistant (discreet reminders, never hijacks projector)
+              </label>
+              <div id="randOpts" class="grid-2" style="gap:8px">
+                <div><label>Min checks</label><input id="randMin" type="number" value="1" min="1" max="5" /></div>
+                <div><label>Max checks</label><input id="randMax" type="number" value="3" min="1" max="5" /></div>
+                <div><label>Earliest (min)</label><input id="randEarly" type="number" value="10" min="0" max="180" /></div>
+                <div><label>Latest (min)</label><input id="randLate" type="number" value="75" min="5" max="240" /></div>
+                <div><label>Min spacing (min)</label><input id="randSpace" type="number" value="15" min="2" max="120" /></div>
+              </div>
+              <button id="createSessionBtn" class="btn-green">Start Session</button>
+            </div>
+
+            <div class="card">
+              <div class="between" style="margin-bottom:8px">
+                <h2 style="margin:0">Sessions</h2>
+                <button id="toggleAllSessionsBtn" class="btn-secondary btn-sm hidden">Show All</button>
+              </div>
+              <div id="sessionsList" class="muted">No sessions yet.</div>
+            </div>
+          </div>
+
+          <div id="sessionCockpit" class="card hidden">
+            <div class="between" style="margin-bottom:14px">
+              <div>
+                <h2 id="cockpitTitle" style="margin:0">Session</h2>
+                <div class="muted" id="cockpitMeta"></div>
+              </div>
+              <div class="row">
+                <button id="openProjectorBtn" class="btn-secondary btn-sm">Open Projector Window</button>
+                <button id="copyPairBtn" class="btn-secondary btn-sm">Copy Podium Link</button>
+                <button id="rotatePairBtn" class="btn-secondary btn-sm">Revoke Podium Link</button>
+                <button id="endSessionBtn" class="btn-red btn-sm">End Session</button>
+              </div>
+            </div>
+
+            <div id="dueReminderBanner" class="alert alert-warn hidden"></div>
+
+            <div class="grid-2" style="margin-bottom:16px">
+              <div class="card" style="margin:0; background:#141e33">
+                <div class="between">
+                  <div>
+                    <div class="muted">Active Check Live Count</div>
+                    <div class="stat-big" id="liveCountDisplay">—</div>
+                    <div class="muted" id="liveCheckStatus">No check currently open</div>
+                  </div>
+                  <div class="row" style="flex-direction:column; align-items:stretch">
+                    <button id="startCheckBtn" class="btn-green">Start QR Check Now</button>
+                    <button id="closeCheckBtn" class="btn-amber btn-sm hidden">Close Check Early</button>
+                    <button id="cancelCheckBtn" class="btn-red btn-sm hidden">Cancel Check (Outage)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="margin:0; background:#141e33">
+                <h3 style="margin:0 0 6px">Scheduled Random Reminders</h3>
+                <div id="remindersList" class="muted">Manual mode (no random reminders scheduled).</div>
+              </div>
+            </div>
+
+            <h3>Checkpoints in This Session</h3>
+            <div id="checkpointsList" class="muted">No checks launched yet.</div>
+
+            <div id="cpInspector" class="hidden" style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border)">
+              <div class="between" style="margin-bottom:10px">
+                <h3 id="inspectorTitle" style="margin:0">Checkpoint Details</h3>
+                <div class="row">
+                  <button id="sampleSpotBtn" class="btn-amber btn-sm">Pick Random Spot Checks</button>
+                  <button id="confirmAllBtn" class="btn-green btn-sm hidden">Confirm All Pending</button>
+                </div>
+              </div>
+
+              <div id="spotChecksBox" class="card hidden" style="background:#141e33">
+                <h3>In-Class Spot Check (Call Names &amp; Confirm Hands)</h3>
+                <div id="spotChecksList"></div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>ID</th>
+                      <th>Status</th>
+                      <th>Token Age</th>
+                      <th>Flags</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="checkinsTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border)">
+              <h3>Manual Override (Dead Phone / No Phone / Excused)</h3>
+              <div class="row">
+                <select id="ovStudent" style="flex:2; min-width:200px; margin:0"></select>
+                <select id="ovStatus" style="flex:1; min-width:130px; margin:0">
+                  <option value="present">Present (full session)</option>
+                  <option value="excused">Excused</option>
+                  <option value="absent">Absent</option>
+                </select>
+                <input id="ovReason" style="flex:2; min-width:180px; margin:0" value="no_device" />
+                <button id="addOverrideBtn" class="btn-secondary">Save Override</button>
+              </div>
+              <div id="overridesList" class="muted" style="margin-top:10px"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ROSTER -->
+        <div id="tab-roster" class="hidden">
+          <div class="card" style="border-color:rgba(59,130,246,0.5)">
+            <div class="between">
+              <div>
+                <h2 style="margin:0">In-Class Phone Enrollment (No Email Needed)</h2>
+                <div class="muted">Generate a temporary 6-digit code during class so students enroll their phone Passkey at <code>enroll.html</code> without needing emails.</div>
+              </div>
+              <div class="row">
+                <select id="enrollMins" style="width:auto; margin:0">
+                  <option value="5" selected>5 minutes</option>
+                  <option value="10">10 minutes</option>
+                  <option value="15">15 minutes</option>
+                </select>
+                <button id="genEnrollCodeBtn" class="btn-green">Generate 6-Digit Code</button>
+                <button id="closeEnrollCodeBtn" class="btn-red btn-sm hidden">Close Window Now</button>
+              </div>
+            </div>
+            <div id="enrollCodeDisplay" class="hidden" style="margin-top:16px; padding:18px; border-radius:10px; background:#0b1220; text-align:center">
+              <div class="muted">Tell students to open <strong>enroll.html</strong> and enter their school email + this code:</div>
+              <div id="enrollCodeBig" style="font-size:3rem; font-weight:800; letter-spacing:0.2em; margin:8px 0; color:#86efac">------</div>
+              <div id="enrollCodeCountdown" class="muted"></div>
+            </div>
+          </div>
+
+          <div id="pendingCredsCard" class="card hidden" style="border-color:rgba(245,158,11,0.6)">
+            <div class="between" style="margin-bottom:10px">
+              <h2 style="margin:0">Pending Device Approvals (Verify Students in Class)</h2>
+              <button id="approveFirstTimeBtn" class="btn-green btn-sm">Approve All Clean First-Time Enrollments</button>
+            </div>
+            <div class="muted" style="margin-bottom:10px">Shared-code enrollments start pending so nobody can claim a classmate's email. Replacements and shared-browser alerts are never auto-approved.</div>
+            <div id="pendingCredsList"></div>
+          </div>
+
+          <div class="card">
+            <h2>Import Roster (CSV)</h2>
+            <p class="muted">Columns: <code>student_id,name,email</code> (with or without header row).</p>
+            <textarea id="rosterCsv" rows="5" placeholder="2024001,Ada Lovelace,ada@school.edu&#10;2024002,Alan Turing,alan@school.edu"></textarea>
+            <button id="importRosterBtn" class="btn-green">Import Students</button>
+          </div>
+
+          <div class="card">
+            <h2>Enrolled Students</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>ID</th><th>Name</th><th>Email</th><th>Passkey Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="studentsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: REPORT -->
+        <div id="tab-report" class="hidden">
+          <div class="card">
+            <div class="between" style="margin-bottom:12px">
+              <div>
+                <h2 style="margin:0">Course Attendance Summary</h2>
+                <div class="muted">Fair session-averaged credit: every assessed session carries equal weight.</div>
+              </div>
+              <div class="row">
+                <button id="refreshReportBtn" class="btn-secondary btn-sm">Refresh</button>
+                <button id="exportCsvBtn" class="btn-green btn-sm">Download CSV (Excel / Google Sheets)</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead id="reportThead"></thead>
+                <tbody id="reportTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const API = (window.ATTENDANCE_API_BASE || '').replace(/\/+$/, '');
+      const TOK_KEY = 'att_teacher_tok';
+
+      const state = {
+        token: sessionStorage.getItem(TOK_KEY) || '',
+        needsBootstrap: false,
+        requiresSetupToken: false,
+        teacher: null,
+        courses: [],
+        courseId: null,
+        students: [],
+        sessions: [],
+        sessionId: null,
+        sessionData: null,
+        selectedCpId: null,
+        launchingCheck: false,
+        enrollCodeExpiresAt: 0,
+        showAllSessions: false,
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+      function alertBox(kind, text) {
+        $('globalAlert').innerHTML = text ? '<div class="alert alert-' + kind + '">' + esc(text) + '</div>' : '';
+        if (text) setTimeout(() => { if ($('globalAlert').textContent === text) $('globalAlert').innerHTML = ''; }, 6000);
+      }
+
+      async function api(path, opts = {}) {
+        const headers = { ...(opts.headers || {}) };
+        if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+        if (opts.body !== undefined && !headers['Content-Type']) {
+          headers['Content-Type'] = 'application/json';
+        }
+        const res = await fetch(API + path, { ...opts, headers });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'));
+        return data;
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tab = btn.dataset.tab;
+          ['sessions', 'roster', 'report'].forEach((t) => $('tab-' + t).classList.toggle('hidden', t !== tab));
+          if (tab === 'roster') loadRoster();
+          if (tab === 'report') loadReport();
+        });
+      });
+
+      async function initAuth() {
+        const me = await api('/api/teacher/me');
+        state.needsBootstrap = me.needsBootstrap;
+        state.requiresSetupToken = Boolean(me.requiresSetupToken);
+        state.teacher = me.teacher;
+        if (!state.teacher) {
+          $('authSection').classList.remove('hidden');
+          $('appSection').classList.add('hidden');
+          $('logoutBtn').classList.add('hidden');
+          if (state.needsBootstrap) {
+            $('authTitle').textContent = 'First-Time Instructor Setup';
+            $('nameWrap').classList.remove('hidden');
+            $('setupTokenWrap').classList.toggle('hidden', !state.requiresSetupToken);
+            $('authSubmitBtn').textContent = 'Create Instructor Account';
+          } else {
+            $('authTitle').textContent = 'Instructor Login';
+            $('nameWrap').classList.add('hidden');
+            $('setupTokenWrap').classList.add('hidden');
+            $('authSubmitBtn').textContent = 'Log In';
+          }
+        } else {
+          $('authSection').classList.add('hidden');
+          $('appSection').classList.remove('hidden');
+          $('logoutBtn').classList.remove('hidden');
+          $('teacherGreeting').textContent = 'Signed in as ' + state.teacher.name + ' (' + state.teacher.email + ')';
+          await loadCourses();
+        }
+      }
+
+      $('authSubmitBtn').addEventListener('click', async () => {
+        try {
+          const email = $('authEmail').value.trim();
+          const password = $('authPass').value;
+          const name = $('authName').value.trim();
+          const setupToken = $('authSetupToken').value;
+          const path = state.needsBootstrap ? '/api/teacher/bootstrap' : '/api/teacher/login';
+          const data = await api(path, { method: 'POST', body: JSON.stringify({ email, password, name, setupToken }) });
+          state.token = data.token;
+          sessionStorage.setItem(TOK_KEY, data.token);
+          alertBox('', '');
+          await initAuth();
+        } catch (e) {
+          alertBox('error', e.message);
+        }
+      });
+
+      $('logoutBtn').addEventListener('click', async () => {
+        try { await api('/api/teacher/logout', { method: 'POST' }); } catch (_) {}
+        state.token = '';
+        sessionStorage.removeItem(TOK_KEY);
+        await initAuth();
+      });
+
+      $('toggleNewCourseBtn').addEventListener('click', () => $('newCourseForm').classList.toggle('hidden'));
+      $('cancelNewCourseBtn').addEventListener('click', () => $('newCourseForm').classList.add('hidden'));
+
+      $('createCourseBtn').addEventListener('click', async () => {
+        try {
+          const data = await api('/api/courses', {
+            method: 'POST',
+            body: JSON.stringify({
+              code: $('ncCode').value,
+              name: $('ncName').value,
+              rotationSec: Number($('ncRot').value),
+              windowSec: Number($('ncWin').value),
+              spotCheckCount: Number($('ncSpot').value),
+              allowedIpCidrs: $('ncCidrs').value,
+              strictMode: $('ncStrict').checked,
+              flagToPending: $('ncFlagToPending').checked,
+              requireEnrollmentApproval: $('ncRequireApproval').checked,
+            }),
+          });
+          $('newCourseForm').classList.add('hidden');
+          $('ncCode').value = '';
+          $('ncName').value = '';
+          alertBox('success', 'Course created.');
+          await loadCourses(data.course.id);
+        } catch (e) {
+          alertBox('error', e.message);
+        }
+      });
+
+      async function loadCourses(selectId) {
+        const data = await api('/api/courses');
+        state.courses = data.courses || [];
+        const sel = $('courseSelect');
+        sel.innerHTML = '';
+        if (state.courses.length === 0) {
+          sel.innerHTML = '<option value="">No courses yet — click + New Course</option>';
+          $('courseWorkspace').classList.add('hidden');
+          return;
+        }
+        for (const c of state.courses) {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.code + ' — ' + c.name + ' (' + c.student_count + ' students, ' + c.rotation_sec + 's QR)';
+          sel.appendChild(opt);
+        }
+        state.courseId = selectId || (state.courses.some((c) => c.id === state.courseId) ? state.courseId : state.courses[0].id);
+        sel.value = state.courseId;
+        $('courseWorkspace').classList.remove('hidden');
+        await Promise.all([loadSessions(), loadRoster()]);
+      }
+
+      $('courseSelect').addEventListener('change', async () => {
+        state.courseId = $('courseSelect').value;
+        state.sessionId = null;
+        state.showAllSessions = false;
+        // Clear previous course's enrollment code display immediately so digits never leak across courses
+        state.enrollCodeExpiresAt = 0;
+        $('enrollCodeBig').textContent = '------';
+        $('enrollCodeDisplay').classList.add('hidden');
+        $('closeEnrollCodeBtn').classList.add('hidden');
+        $('sessionCockpit').classList.add('hidden');
+        await Promise.all([loadSessions(), loadRoster()]);
+      });
+
+      $('randEnabled').addEventListener('change', () => $('randOpts').classList.toggle('hidden', !$('randEnabled').checked));
+
+      $('createSessionBtn').addEventListener('click', async () => {
+        try {
+          const data = await api('/api/courses/' + encodeURIComponent(state.courseId) + '/sessions', {
+            method: 'POST',
+            body: JSON.stringify({
+              title: $('newSessionTitle').value,
+              randomSchedule: $('randEnabled').checked ? {
+                enabled: true,
+                minCount: Number($('randMin').value),
+                maxCount: Number($('randMax').value),
+                earliestMinute: Number($('randEarly').value),
+                latestMinute: Number($('randLate').value),
+                minSpacingMinutes: Number($('randSpace').value),
+              } : { enabled: false },
+            }),
+          });
+          $('newSessionTitle').value = '';
+          alertBox('success', 'Session started!');
+          await loadSessions(data.session.id);
+        } catch (e) {
+          alertBox('error', e.message);
+        }
+      });
+
+      function renderSessionsList(selectSessionId) {
+        const toggleBtn = $('toggleAllSessionsBtn');
+        toggleBtn.classList.toggle('hidden', state.sessions.length <= 8);
+        toggleBtn.textContent = state.showAllSessions ? 'Show Recent 8' : ('Show All (' + state.sessions.length + ')');
+        const visible = state.showAllSessions ? state.sessions : state.sessions.slice(0, 8);
+        $('sessionsList').innerHTML = visible.map((s) => {
+          const activeCls = s.id === (selectSessionId || state.sessionId) ? 'btn' : 'btn btn-secondary';
+          const badge = s.status === 'active' ? '<span class="badge badge-green">active</span>' : '<span class="badge">ended</span>';
+          return '<div class="between" style="padding:8px 0; border-bottom:1px solid var(--border)">'
+            + '<div><strong>' + esc(s.title) + '</strong> ' + badge
+            + '<div class="muted">' + new Date(s.starts_at).toLocaleString() + ' • ' + s.held_checkpoints + ' checks</div></div>'
+            + '<button class="' + activeCls + ' btn-sm" data-open-session="' + esc(s.id) + '">Open</button>'
+            + '</div>';
+        }).join('');
+
+        document.querySelectorAll('[data-open-session]').forEach((b) => {
+          b.onclick = () => openSession(b.dataset.openSession);
+        });
+      }
+
+      $('toggleAllSessionsBtn').addEventListener('click', () => {
+        state.showAllSessions = !state.showAllSessions;
+        renderSessionsList();
+      });
+
+      async function loadSessions(selectSessionId) {
+        if (!state.courseId) return;
+        const data = await api('/api/courses/' + encodeURIComponent(state.courseId) + '/sessions');
+        state.sessions = data.sessions || [];
+        if (state.sessions.length === 0) {
+          $('toggleAllSessionsBtn').classList.add('hidden');
+          $('sessionsList').innerHTML = '<div class="muted">No sessions yet. Start one on the left.</div>';
+          $('sessionCockpit').classList.add('hidden');
+          return;
+        }
+        renderSessionsList(selectSessionId);
+
+        if (selectSessionId) await openSession(selectSessionId);
+        else if (!state.sessionId && state.sessions[0].status === 'active') await openSession(state.sessions[0].id);
+      }
+
+      async function openSession(sessionId) {
+        state.sessionId = sessionId;
+        state.selectedCpId = null;
+        $('cpInspector').classList.add('hidden');
+        $('sessionCockpit').classList.remove('hidden');
+        await refreshSession();
+      }
+
+      async function refreshSession() {
+        if (!state.sessionId) return;
+        const d = await api('/api/sessions/' + encodeURIComponent(state.sessionId));
+        state.sessionData = d;
+        const s = d.session;
+        $('cockpitTitle').textContent = s.course_code + ' — ' + s.title;
+        $('cockpitMeta').textContent = 'Status: ' + s.status.toUpperCase()
+          + ' • QR rotates every ' + s.rotation_sec + 's • Window: ' + s.window_sec + 's'
+          + (s.strict_mode ? ' • STRICT MODE' : ' • Spot-Check Mode');
+        $('endSessionBtn').classList.toggle('hidden', s.status !== 'active');
+        $('startCheckBtn').disabled = s.status !== 'active' || state.launchingCheck;
+
+        if (d.dueReminders && d.dueReminders.length > 0 && s.status === 'active') {
+          const r = d.dueReminders[0];
+          $('dueReminderBanner').classList.remove('hidden');
+          $('dueReminderBanner').innerHTML = '<div class="between">'
+            + '<div><strong>Random Check Ready!</strong> Launch whenever it fits your lecture.</div>'
+            + '<div class="row">'
+            + '<button class="btn-green btn-sm" id="launchRemBtn">Start Check Now</button>'
+            + '<button class="btn-secondary btn-sm" id="snoozeRemBtn">Snooze 5m</button>'
+            + '<button class="btn-secondary btn-sm" id="dismissRemBtn">Skip</button>'
+            + '</div></div>';
+          $('launchRemBtn').onclick = () => launchCheckpoint('scheduled', r.id);
+          $('snoozeRemBtn').onclick = async () => { await api('/api/reminders/' + r.id + '/snooze', { method: 'POST', body: JSON.stringify({ minutes: 5 }) }); refreshSession(); };
+          $('dismissRemBtn').onclick = async () => { await api('/api/reminders/' + r.id + '/dismiss', { method: 'POST' }); refreshSession(); };
+        } else {
+          $('dueReminderBanner').classList.add('hidden');
+        }
+
+        if (d.reminders && d.reminders.length > 0) {
+          $('remindersList').innerHTML = d.reminders.map((r, idx) => {
+            const cls = r.status === 'triggered' ? 'badge-green' : r.status === 'dismissed' ? 'badge' : 'badge-blue';
+            return '<div style="margin-bottom:4px">Reminder #' + (idx + 1) + ': <strong>' + new Date(r.due_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</strong> <span class="badge ' + cls + '">' + r.status + '</span></div>';
+          }).join('');
+        } else {
+          $('remindersList').innerHTML = '<span class="muted">Manual triggering.</span>';
+        }
+
+        const openCp = (d.checkpoints || []).find((cp) => cp.status === 'open');
+        if (openCp) {
+          const remSec = Math.max(0, Math.ceil((openCp.closes_at - d.serverTimeMs) / 1000));
+          $('liveCountDisplay').textContent = openCp.checkin_count + ' / ' + d.studentCount;
+          $('liveCheckStatus').textContent = 'Check #' + openCp.seq + ' OPEN • ~' + remSec + 's remaining';
+          $('closeCheckBtn').classList.remove('hidden');
+          $('cancelCheckBtn').classList.remove('hidden');
+          $('closeCheckBtn').onclick = async () => { await api('/api/checkpoints/' + openCp.id + '/close', { method: 'POST' }); refreshSession(); };
+          $('cancelCheckBtn').onclick = async () => { await api('/api/checkpoints/' + openCp.id + '/cancel', { method: 'POST' }); refreshSession(); };
+        } else {
+          const lastCp = (d.checkpoints || []).slice(-1)[0];
+          $('liveCountDisplay').textContent = lastCp ? (lastCp.checkin_count + ' / ' + d.studentCount) : ('0 / ' + d.studentCount);
+          $('liveCheckStatus').textContent = lastCp ? ('Last: Check #' + lastCp.seq + ' (' + lastCp.status + ')') : 'No checks started yet';
+          $('closeCheckBtn').classList.add('hidden');
+          $('cancelCheckBtn').classList.add('hidden');
+        }
+
+        if (!d.checkpoints || d.checkpoints.length === 0) {
+          $('checkpointsList').innerHTML = '<div class="muted">Click "Start QR Check Now" whenever you want to take attendance.</div>';
+        } else {
+          $('checkpointsList').innerHTML = '<div class="row">' + d.checkpoints.map((cp) => {
+            const bCls = cp.status === 'open' ? 'badge-green' : cp.status === 'cancelled' ? 'badge-red' : 'badge-blue';
+            const flagPill = cp.unreviewed_flags > 0 ? ' <span class="badge badge-amber">' + cp.unreviewed_flags + ' flags</span>' : '';
+            return '<div class="card" style="margin:0; padding:12px; min-width:210px; background:#141e33">'
+              + '<div class="between"><strong>Check #' + cp.seq + '</strong> <span class="badge ' + bCls + '">' + cp.status + '</span></div>'
+              + '<div class="muted" style="margin:4px 0">' + cp.checkin_count + ' checked in' + flagPill + '</div>'
+              + '<div class="row">'
+              + '<button class="btn-secondary btn-sm" data-inspect-cp="' + esc(cp.id) + '">Inspect / Spot Check</button>'
+              + (cp.status !== 'cancelled' ? '<button class="btn-red btn-sm" data-cancel-cp="' + esc(cp.id) + '">Cancel</button>' : '')
+              + '</div></div>';
+          }).join('') + '</div>';
+
+          document.querySelectorAll('[data-inspect-cp]').forEach((b) => { b.onclick = () => inspectCheckpoint(b.dataset.inspectCp); });
+          document.querySelectorAll('[data-cancel-cp]').forEach((b) => {
+            b.onclick = async () => {
+              if (!confirm('Cancel this checkpoint? It will be excluded from attendance scoring.')) return;
+              await api('/api/checkpoints/' + b.dataset.cancelCp + '/cancel', { method: 'POST' });
+              refreshSession();
+            };
+          });
+        }
+
+        if (d.overrides && d.overrides.length > 0) {
+          $('overridesList').innerHTML = d.overrides.map((o) =>
+            '<div><strong>' + esc(o.student_name) + '</strong> → <span class="badge badge-blue">' + esc(o.status) + '</span> (' + esc(o.reason) + ')</div>'
+          ).join('');
+        } else {
+          $('overridesList').innerHTML = '<span class="muted">No manual overrides for this session.</span>';
+        }
+
+        if (state.selectedCpId) await inspectCheckpoint(state.selectedCpId, true);
+      }
+
+      async function launchCheckpoint(triggerType = 'manual', reminderId = null) {
+        if (state.launchingCheck) return;
+        state.launchingCheck = true;
+        $('startCheckBtn').disabled = true;
+        try {
+          const data = await api('/api/sessions/' + encodeURIComponent(state.sessionId) + '/checkpoints', {
+            method: 'POST',
+            body: JSON.stringify({ triggerType, reminderId }),
+          });
+          state.selectedCpId = data.checkpoint.id;
+          await refreshSession();
+        } catch (e) {
+          alertBox('error', e.message);
+        } finally {
+          state.launchingCheck = false;
+          $('startCheckBtn').disabled = state.sessionData?.session?.status !== 'active';
+        }
+      }
+
+      $('startCheckBtn').addEventListener('click', () => launchCheckpoint('manual'));
+
+      // Open with noopener,noreferrer so teacher's sessionStorage token is NEVER copied to the projector window!
+      // Put pairing token in #fragment so GitHub Pages server logs never receive it.
+      $('openProjectorBtn').addEventListener('click', () => {
+        if (!state.sessionData) return;
+        const url = './projector.html?session=' + encodeURIComponent(state.sessionId)
+          + '#pair=' + encodeURIComponent(state.sessionData.session.projector_token);
+        window.open(url, '_blank', 'noopener,noreferrer,width=1024,height=768');
+      });
+
+      $('copyPairBtn').addEventListener('click', async () => {
+        if (!state.sessionData) return;
+        const base = location.href.replace(/\/[^/]*$/, '');
+        const url = base + '/projector.html?session=' + encodeURIComponent(state.sessionId)
+          + '#pair=' + encodeURIComponent(state.sessionData.session.projector_token);
+        await navigator.clipboard.writeText(url);
+        alertBox('success', 'Podium link copied! Token is in the #fragment and stripped immediately on open.');
+      });
+
+      $('rotatePairBtn').addEventListener('click', async () => {
+        if (!state.sessionId || !confirm('Revoke existing podium links?')) return;
+        await api('/api/sessions/' + encodeURIComponent(state.sessionId) + '/rotate-projector-token', { method: 'POST' });
+        alertBox('success', 'Old podium links revoked.');
+        await refreshSession();
+      });
+
+      $('endSessionBtn').addEventListener('click', async () => {
+        if (!confirm('End this class session?')) return;
+        await api('/api/sessions/' + encodeURIComponent(state.sessionId) + '/end', { method: 'POST' });
+        await loadSessions(state.sessionId);
+      });
+
+      async function inspectCheckpoint(cpId, silent = false) {
+        state.selectedCpId = cpId;
+        const d = await api('/api/checkpoints/' + encodeURIComponent(cpId) + '/details');
+        $('cpInspector').classList.remove('hidden');
+        $('inspectorTitle').textContent = 'Check #' + d.checkpoint.seq + ' (' + d.checkpoint.status + ') — ' + d.checkins.length + ' submissions';
+
+        const hasPendingVisual = d.checkins.some((ci) => ci.status === 'pending_visual');
+        $('confirmAllBtn').classList.toggle('hidden', !hasPendingVisual);
+        $('confirmAllBtn').onclick = async () => { await api('/api/checkpoints/' + cpId + '/confirm-all', { method: 'POST' }); inspectCheckpoint(cpId); };
+        $('sampleSpotBtn').onclick = async () => { await api('/api/checkpoints/' + cpId + '/spot-checks/sample', { method: 'POST', body: JSON.stringify({}) }); inspectCheckpoint(cpId); };
+
+        if (d.spotChecks && d.spotChecks.length > 0) {
+          $('spotChecksBox').classList.remove('hidden');
+          $('spotChecksList').innerHTML = d.spotChecks.map((sc) => {
+            const cls = sc.outcome === 'present' ? 'badge-green' : sc.outcome === 'absent' ? 'badge-red' : 'badge-amber';
+            return '<div class="between" style="padding:8px 0; border-bottom:1px solid var(--border)">'
+              + '<div><strong>' + esc(sc.name) + '</strong> <span class="muted">(' + esc(sc.external_id) + ')</span> <span class="badge ' + cls + '">' + esc(sc.outcome) + '</span></div>'
+              + '<div class="row">'
+              + '<button class="btn-green btn-sm" data-sc="' + esc(sc.id) + '" data-out="present">Present</button>'
+              + '<button class="btn-red btn-sm" data-sc="' + esc(sc.id) + '" data-out="absent">Absent (Void)</button>'
+              + '<button class="btn-secondary btn-sm" data-sc="' + esc(sc.id) + '" data-out="skipped">Skip</button>'
+              + '</div></div>';
+          }).join('');
+          document.querySelectorAll('[data-sc]').forEach((b) => {
+            b.onclick = async () => { await api('/api/spot-checks/' + b.dataset.sc, { method: 'POST', body: JSON.stringify({ outcome: b.dataset.out }) }); inspectCheckpoint(cpId); };
+          });
+        } else {
+          $('spotChecksBox').classList.add('hidden');
+        }
+
+        $('checkinsTbody').innerHTML = d.checkins.length === 0
+          ? '<tr><td colspan="6" class="muted">No check-ins recorded yet.</td></tr>'
+          : d.checkins.map((ci) => {
+            const stCls = ci.status === 'verified' ? 'badge-green' : ci.status === 'rejected' ? 'badge-red' : 'badge-amber';
+            const flagsHtml = (ci.flags || []).map((f) => '<span class="badge badge-amber">' + esc(f) + '</span>').join(' ');
+            const ageTxt = ci.token_age_ms == null ? '—' : ((ci.token_age_ms / 1000).toFixed(1) + 's');
+            return '<tr><td><strong>' + esc(ci.name) + '</strong></td><td>' + esc(ci.external_id) + '</td>'
+              + '<td><span class="badge ' + stCls + '">' + esc(ci.status) + '</span></td>'
+              + '<td>' + ageTxt + '</td><td>' + (flagsHtml || '<span class="muted">—</span>') + '</td>'
+              + '<td class="row">'
+              + (ci.status !== 'verified' ? '<button class="btn-green btn-sm" data-ci="' + esc(ci.id) + '" data-st="verified">Confirm</button>' : '')
+              + (ci.status !== 'rejected' ? '<button class="btn-red btn-sm" data-ci="' + esc(ci.id) + '" data-st="rejected">Reject</button>' : '')
+              + ((ci.flags || []).length > 0 && !ci.flag_reviewed ? '<button class="btn-secondary btn-sm" data-ci-rev="' + esc(ci.id) + '">Dismiss Flag</button>' : '')
+              + '</td></tr>';
+          }).join('');
+
+        document.querySelectorAll('[data-ci]').forEach((b) => {
+          b.onclick = async () => { await api('/api/checkins/' + b.dataset.ci, { method: 'PATCH', body: JSON.stringify({ status: b.dataset.st }) }); inspectCheckpoint(cpId); };
+        });
+        document.querySelectorAll('[data-ci-rev]').forEach((b) => {
+          b.onclick = async () => { await api('/api/checkins/' + b.dataset.ciRev, { method: 'PATCH', body: JSON.stringify({ flagReviewed: true }) }); inspectCheckpoint(cpId); };
+        });
+        if (!silent) $('cpInspector').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      $('addOverrideBtn').addEventListener('click', async () => {
+        try {
+          await api('/api/sessions/' + encodeURIComponent(state.sessionId) + '/overrides', {
+            method: 'POST',
+            body: JSON.stringify({ studentId: $('ovStudent').value, status: $('ovStatus').value, reason: $('ovReason').value }),
+          });
+          alertBox('success', 'Override saved.');
+          await refreshSession();
+        } catch (e) {
+          alertBox('error', e.message);
+        }
+      });
+
+      async function refreshEnrollCodeStatus() {
+        if (!state.courseId) return;
+        try {
+          const d = await api('/api/courses/' + encodeURIComponent(state.courseId) + '/enrollment-code');
+          if (d.active && d.expiresAt) {
+            state.enrollCodeExpiresAt = d.expiresAt;
+            $('closeEnrollCodeBtn').classList.remove('hidden');
+            $('enrollCodeDisplay').classList.remove('hidden');
+          } else {
+            state.enrollCodeExpiresAt = 0;
+            $('closeEnrollCodeBtn').classList.add('hidden');
+            $('enrollCodeDisplay').classList.add('hidden');
+            $('enrollCodeBig').textContent = '------';
+          }
+        } catch (_) {}
+      }
+
+      $('genEnrollCodeBtn').addEventListener('click', async () => {
+        try {
+          const d = await api('/api/courses/' + encodeURIComponent(state.courseId) + '/enrollment-code', {
+            method: 'POST',
+            body: JSON.stringify({ durationMinutes: Number($('enrollMins').value) }),
+          });
+          state.enrollCodeExpiresAt = d.expiresAt;
+          const formatted = String(d.code).slice(0, 3) + ' ' + String(d.code).slice(3);
+          $('enrollCodeBig').textContent = formatted;
+          $('enrollCodeDisplay').classList.remove('hidden');
+          $('closeEnrollCodeBtn').classList.remove('hidden');
+          alertBox('success', 'In-class enrollment window opened!');
+        } catch (e) {
+          alertBox('error', e.message);
+        }
+      });
+
+      $('closeEnrollCodeBtn').addEventListener('click', async () => {
+        try {
+          await api('/api/courses/' + encodeURIComponent(state.courseId) + '/enrollment-code/close', { method: 'POST' });
+          state.enrollCodeExpiresAt = 0;
+          $('enrollCodeDisplay').classList.add('hidden');
+          $('closeEnrollCodeBtn').classList.add('hidden');
+          $('enrollCodeBig').textContent = '------';
+          alertBox('success', 'Enrollment window closed.');
+        } catch (e) {
+          alertBox('error', e.message);
+        }
+      });
+
+      setInterval(() => {
+        if (!state.enrollCodeExpiresAt) return;
+        const rem = Math.ceil((state.enrollCodeExpiresAt - Date.now()) / 1000);
+        if (rem <= 0) {
+          state.enrollCodeExpiresAt = 0;
+          $('enrollCodeDisplay').classList.add('hidden');
+          $('closeEnrollCodeBtn').classList.add('hidden');
+        } else {
+          const m = Math.floor(rem / 60);
+          const s = String(rem % 60).padStart(2, '0');
+          $('enrollCodeCountdown').textContent = 'Window closes in ' + m + ':' + s;
+        }
+      }, 1000);
+
+      async function loadRoster() {
+        if (!state.courseId) return;
+        refreshEnrollCodeStatus();
+        const d = await api('/api/courses/' + encodeURIComponent(state.courseId) + '/students');
+        state.students = d.students || [];
+
+        $('ovStudent').innerHTML = state.students.filter((st) => st.status === 'active').map((st) =>
+          '<option value="' + esc(st.id) + '">' + esc(st.name) + ' (' + esc(st.external_id) + ')</option>'
+        ).join('');
+
+        const pending = d.pendingCredentials || [];
+        $('pendingBadge').textContent = String(pending.length);
+        $('pendingBadge').classList.toggle('hidden', pending.length === 0);
+        $('pendingCredsCard').classList.toggle('hidden', pending.length === 0);
+
+        $('pendingCredsList').innerHTML = pending.map((p) => {
+          const replaces = p.active_passkeys > 0 ? ' <span class="badge badge-red">REPLACES ACTIVE PASSKEY</span>' : '';
+          const warn = p.prior_replacements >= 2 ? ' <span class="badge badge-red">' + p.prior_replacements + ' prior replacements</span>' : '';
+          const shared = p.shared_marker_emails > 0 ? ' <span class="badge badge-red">SAME BROWSER AS ANOTHER STUDENT</span>' : '';
+          return '<div class="between" style="padding:8px 0; border-bottom:1px solid var(--border)">'
+            + '<div><strong>' + esc(p.student_name) + '</strong> (' + esc(p.external_id) + ') — ' + esc(p.device_label) + replaces + warn + shared + '</div>'
+            + '<div class="row">'
+            + '<button class="btn-green btn-sm" data-app-cred="' + esc(p.id) + '">Approve in Class</button>'
+            + '<button class="btn-red btn-sm" data-rev-cred="' + esc(p.id) + '">Reject</button>'
+            + '</div></div>';
+        }).join('');
+
+        $('approveFirstTimeBtn').onclick = async () => {
+          if (!confirm('Approve all pending first-time enrollments (excluding replacements and shared-browser alerts)?')) return;
+          try {
+            const res = await api('/api/courses/' + encodeURIComponent(state.courseId) + '/credentials/approve-first-time', { method: 'POST' });
+            alertBox('success', 'Approved ' + res.approved + ' first-time enrollments.');
+            loadRoster();
+          } catch (e) {
+            alertBox('error', e.message);
+          }
+        };
+
+        document.querySelectorAll('[data-app-cred]').forEach((b) => { b.onclick = async () => { await api('/api/credentials/' + b.dataset.appCred + '/approve', { method: 'POST' }); loadRoster(); }; });
+        document.querySelectorAll('[data-rev-cred]').forEach((b) => { b.onclick = async () => { await api('/api/credentials/' + b.dataset.revCred + '/revoke', { method: 'POST' }); loadRoster(); }; });
+
+        $('studentsTbody').innerHTML = state.students.length === 0
+          ? '<tr><td colspan="5" class="muted">No students imported yet.</td></tr>'
+          : state.students.map((st) => {
+            let badge = '<span class="badge">not enrolled</span>';
+            if (st.active_passkeys > 0) {
+              badge = '<span class="badge badge-green">active passkey</span>' + (st.passkey_backed_up ? ' <span class="badge badge-blue">synced</span>' : '');
+            }
+            if (st.pending_passkeys > 0) badge += ' <span class="badge badge-amber">pending</span>';
+            if (st.status === 'dropped') badge = '<span class="badge badge-red">dropped</span>';
+            const nextStatus = st.status === 'active' ? 'dropped' : 'active';
+            return '<tr><td>' + esc(st.external_id) + '</td><td>' + esc(st.name) + '</td><td>' + esc(st.email) + '</td><td>' + badge + '</td>'
+              + '<td><button class="btn-secondary btn-sm" data-st-id="' + esc(st.id) + '" data-st-next="' + nextStatus + '">' + (st.status === 'active' ? 'Drop' : 'Restore') + '</button></td></tr>';
+          }).join('');
+
+        document.querySelectorAll('[data-st-id]').forEach((b) => {
+          b.onclick = async () => {
+            await api('/api/courses/' + encodeURIComponent(state.courseId) + '/students/' + encodeURIComponent(b.dataset.stId), {
+              method: 'PATCH',
+              body: JSON.stringify({ status: b.dataset.stNext }),
+            });
+            loadRoster();
+          };
+        });
+      }
+
+      $('importRosterBtn').addEventListener('click', async () => {
+        try {
+          const res = await api('/api/courses/' + encodeURIComponent(state.courseId) + '/roster', {
+            method: 'POST',
+            body: JSON.stringify({ csv: $('rosterCsv').value }),
+          });
+          $('rosterCsv').value = '';
+          alertBox('success', 'Imported ' + res.imported + ' students.');
+          await loadCourses(state.courseId);
+        } catch (e) {
+          alertBox('error', e.message);
+        }
+      });
+
+      async function loadReport() {
+        if (!state.courseId) return;
+        const d = await api('/api/courses/' + encodeURIComponent(state.courseId) + '/report');
+        $('reportThead').innerHTML = '<tr><th>Student</th><th>Average</th><th>Flags</th>'
+          + d.sessions.map((s) => '<th>' + esc(s.title) + '<br><span class="muted">' + s.heldCheckpoints + ' checks</span></th>').join('')
+          + '</tr>';
+        $('reportTbody').innerHTML = d.students.map((st) => {
+          const pct = st.averageCredit === null ? '—' : (Math.round(st.averageCredit * 100) + '%');
+          const outlier = st.latencyOutlier ? ' <span class="badge badge-amber">relay?</span>' : '';
+          return '<tr><td><strong>' + esc(st.name) + '</strong><div class="muted">' + esc(st.externalId) + '</div></td>'
+            + '<td><strong>' + pct + '</strong></td>'
+            + '<td>' + (st.flaggedCheckins > 0 ? ('<span class="badge badge-amber">' + st.flaggedCheckins + '</span>') : '0') + outlier + '</td>'
+            + d.sessions.map((s) => {
+              const sc = st.sessions[s.id];
+              if (!sc || sc.status === 'unassessed') return '<td class="muted">—</td>';
+              if (sc.status === 'excused') return '<td><span class="badge badge-blue">excused</span></td>';
+              if (sc.status === 'voided_spot_check') return '<td><span class="badge badge-red">0% (spot fail)</span></td>';
+              const cls = sc.credit === 1 ? 'badge-green' : sc.credit > 0 ? 'badge-amber' : 'badge-red';
+              return '<td><span class="badge ' + cls + '">' + Math.round(sc.credit * 100) + '% (' + sc.verifiedCount + '/' + sc.heldCount + ')</span></td>';
+            }).join('') + '</tr>';
+        }).join('');
+      }
+
+      $('refreshReportBtn').addEventListener('click', loadReport);
+
+      $('exportCsvBtn').addEventListener('click', async () => {
+        try {
+          const res = await fetch(API + '/api/courses/' + encodeURIComponent(state.courseId) + '/export.csv', {
+            headers: { 'Authorization': 'Bearer ' + state.token },
+          });
+          if (!res.ok) throw new Error('Export failed');
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'attendance.csv';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        } catch (e) {
+          alertBox('error', e.message);
+        }
+      });
+
+      async function safePollRefresh() {
+        try {
+          await refreshSession();
+        } catch (e) {
+          if (e && /Unauthorized|401/i.test(e.message || '')) {
+            state.token = '';
+            sessionStorage.removeItem(TOK_KEY);
+            alertBox('warn', 'Your instructor session expired. Please log in again.');
+            initAuth().catch(() => {});
+          }
+        }
+      }
+
+      // Poll live check-in count every 4s when a checkpoint is open, or 15s when idle
+      setInterval(() => {
+        if (!state.sessionId || state.sessionData?.session?.status !== 'active') return;
+        const hasOpen = (state.sessionData?.checkpoints || []).some((cp) => cp.status === 'open');
+        if (hasOpen) safePollRefresh();
+      }, 4000);
+
+      setInterval(() => {
+        if (!state.sessionId || state.sessionData?.session?.status !== 'active') return;
+        const hasOpen = (state.sessionData?.checkpoints || []).some((cp) => cp.status === 'open');
+        if (!hasOpen) safePollRefresh();
+      }, 15000);
+
+      initAuth().catch((e) => alertBox('error', e.message));
+    })();
+  </script>
+</body>
+</html>
