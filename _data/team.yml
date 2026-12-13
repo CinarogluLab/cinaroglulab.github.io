@@ -53,8 +53,9 @@ investigators:
 students:
   - name: Perge Bilgesu Tosunoğlu
     role: PhD Student in Biotechnology
-    education: M.Sc. Molecular Biology and Genetics, İzmir Institute of Technology
-    education: B.Sc. Molecular Biology and Genetics, İzmir Institute of Technology
+    education:
+      - M.Sc. Molecular Biology and Genetics, İzmir Institute of Technology
+      - B.Sc. Molecular Biology and Genetics, İzmir Institute of Technology
     photo: 
   - name: İpek Sarıbal
     role: M.Sc. Student in Biotechnology

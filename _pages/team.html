@@ -58,7 +58,15 @@ description: Principal investigators and students of the Çınaroğlu Lab at Ege
         <div class="person-info">
           <span class="person-name">{{ s.name }}</span>
           <span class="role">{{ s.role }}</span>
-          {%- if s.education %}<span class="person-edu">{{ s.education }}</span>{% endif %}
+          {%- if s.education -%}
+            {%- if s.education.first -%}
+              {%- for edu in s.education -%}
+              <span class="person-edu">{{ edu }}</span>
+              {%- endfor -%}
+            {%- else -%}
+              <span class="person-edu">{{ s.education }}</span>
+            {%- endif -%}
+          {%- endif -%}
         </div>
       </article>
       {%- endfor %}
