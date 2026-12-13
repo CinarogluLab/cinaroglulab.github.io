@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Join Us — Çınaroğlu Lab (Ege University)</title>
+  <meta name="description" content="Apply to join Çınaroğlu Lab (Molecular Modeling & Drug Discovery, Ege University Bioengineering) as an undergraduate, MSc, PhD, postdoc, or visiting researcher." />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./config.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="https://cinaroglulab.github.io/">
+        <span class="brand-dot"></span>
+        <span>Çınaroğlu Lab</span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-set-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-set-lang="tr">TR</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <h1 data-en="Join Çınaroğlu Lab" data-tr="Çınaroğlu Lab'a Katılın">Join Çınaroğlu Lab</h1>
+      <p data-en="Laboratory for Molecular Modeling & Drug Discovery — Department of Bioengineering, Ege University (İzmir). We welcome curious, motivated students and researchers from bioengineering, chemistry, physics, pharmacy, and computer science."
+         data-tr="Moleküler Modelleme ve İlaç Tasarımı Laboratuvarı — Ege Üniversitesi Biyomühendislik Bölümü (İzmir). Biyomühendislik, kimya, fizik, eczacılık ve bilgisayar bilimlerinden meraklı ve üretken öğrencileri ve araştırmacıları bekliyoruz.">
+        Laboratory for Molecular Modeling &amp; Drug Discovery — Department of Bioengineering, Ege University (İzmir). We welcome curious, motivated students and researchers from bioengineering, chemistry, physics, pharmacy, and computer science.
+      </p>
+      <p style="font-size:0.88rem; margin-bottom:0;"
+         data-en="Takes ~15 minutes. You may write your answers in English or Turkish. Beginners are welcome — we value curiosity, clear reasoning, and honest self-assessment over polished cover letters."
+         data-tr="Yaklaşık 15 dakika sürer. Yanıtlarınızı İngilizce veya Türkçe yazabilirsiniz. Başlangıç düzeyindeki adaylara açığız — süslü niyet mektuplarından çok merak, analitik düşünme ve dürüst öz değerlendirmeye önem veriyoruz.">
+        Takes ~15 minutes. You may write your answers in English or Turkish. Beginners are welcome — we value curiosity, clear reasoning, and honest self-assessment over polished cover letters.
+      </p>
+      <div class="hero-pills">
+        <span class="pill">Molecular Dynamics &amp; Stat-Mech</span>
+        <span class="pill">CADD &amp; Docking</span>
+        <span class="pill">Open-Source Tools (LigMint, VinaVerse, waterEntropy, CodeEntropy)</span>
+        <span class="pill">Host–Guest &amp; Water Thermodynamics</span>
+      </div>
+    </section>
+
+    <div id="statusBanner" class="hidden"></div>
+
+    <div id="successCard" class="card hidden">
+      <h2 class="section-title" data-en="Application Received!" data-tr="Başvurunuz Alındı!">Application Received!</h2>
+      <p id="successText"></p>
+      <p class="section-sub"
+         data-en="Thank you for taking the time to introduce yourself. Dr. Çınaroğlu reviews applications regularly and will reach out by email if there is a strong fit with current openings."
+         data-tr="Kendinizi tanıtmaya zaman ayırdığınız için teşekkür ederiz. Dr. Çınaroğlu başvuruları düzenli olarak incelemekte olup mevcut pozisyonlarla uyum olması halinde e-posta ile iletişime geçecektir.">
+        Thank you for taking the time to introduce yourself. Dr. Çınaroğlu reviews applications regularly and will reach out by email if there is a strong fit with current openings.
+      </p>
+      <a href="https://cinaroglulab.github.io/" data-en="← Return to Çınaroğlu Lab Homepage" data-tr="← Çınaroğlu Lab Ana Sayfasına Dön">← Return to Çınaroğlu Lab Homepage</a>
+    </div>
+
+    <form id="joinForm" novalidate>
+      <!-- Honeypot for bots -->
+      <div class="hp-wrap" aria-hidden="true">
+        <label for="website_hp">Leave this blank</label>
+        <input type="text" id="website_hp" name="website_hp" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <!-- SECTION 1: BASIC INFO & ROLE -->
+      <section class="card">
+        <h2 class="section-title" data-en="1. About You & Position" data-tr="1. Hakkınızda ve Başvuru Türü">1. About You &amp; Position</h2>
+        <p class="section-sub" data-en="Your draft is saved automatically in your browser until you submit." data-tr="Taslağınız siz gönderene kadar tarayıcınızda otomatik olarak saklanır.">Your draft is saved automatically in your browser until you submit.</p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="fullName"><span data-en="Full Name" data-tr="Ad Soyad">Full Name</span><span class="req">*</span></label>
+            <input id="fullName" name="fullName" type="text" required maxlength="120" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="email"><span data-en="Email Address" data-tr="E-posta Adresi">Email Address</span><span class="req">*</span></label>
+            <input id="email" name="email" type="email" required maxlength="160" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="institution"><span data-en="Current University / Institution & Department" data-tr="Mevcut Üniversite / Kurum ve Bölüm">Current University / Institution &amp; Department</span><span class="req">*</span></label>
+          <input id="institution" name="institution" type="text" required maxlength="200" placeholder="e.g. Ege University, Dept. of Bioengineering" />
+        </div>
+
+        <div class="field">
+          <label><span data-en="Which position are you applying for?" data-tr="Hangi pozisyon için başvuruyorsunuz?">Which position are you applying for?</span><span class="req">*</span></label>
+          <div class="role-grid" id="roleGrid">
+            <label class="role-card">
+              <input type="radio" name="role" value="undergrad" required />
+              <strong data-en="Undergraduate" data-tr="Lisans">Undergraduate</strong>
+              <span data-en="Thesis / Internship / 2209-A" data-tr="Bitirme / Staj / 2209-A">Thesis / Internship / 2209-A</span>
+            </label>
+            <label class="role-card">
+              <input type="radio" name="role" value="msc" />
+              <strong data-en="Master's (MSc)" data-tr="Yüksek Lisans">Master's (MSc)</strong>
+              <span data-en="Thesis research" data-tr="Tezli yüksek lisans">Thesis research</span>
+            </label>
+            <label class="role-card">
+              <input type="radio" name="role" value="phd" />
+              <strong data-en="PhD" data-tr="Doktora">PhD</strong>
+              <span data-en="Doctoral research" data-tr="Doktora araştırması">Doctoral research</span>
+            </label>
+            <label class="role-card">
+              <input type="radio" name="role" value="postdoc" />
+              <strong data-en="Postdoc" data-tr="Doktora Sonrası">Postdoc</strong>
+              <span data-en="Fellowship / Grant" data-tr="Burs / Proje">Fellowship / Grant</span>
+            </label>
+            <label class="role-card">
+              <input type="radio" name="role" value="visiting" />
+              <strong data-en="Visiting / Intern" data-tr="Misafir / Stajyer">Visiting / Intern</strong>
+              <span data-en="Erasmus+ / 2221 / Short stay" data-tr="Erasmus+ / 2221 / Kısa dönem">Erasmus+ / 2221 / Short stay</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="startDate" data-en="Earliest Start (Month/Year)" data-tr="En Erken Başlangıç (Ay/Yıl)">Earliest Start (Month/Year)</label>
+            <input id="startDate" name="startDate" type="month" />
+          </div>
+          <div class="field">
+            <label for="duration" data-en="Expected Duration" data-tr="Planlanan Süre">Expected Duration</label>
+            <input id="duration" name="duration" type="text" placeholder="e.g. 2 semesters / 2 years" maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="hoursPerWeek" data-en="Realistic Hours / Week" data-tr="Haftalık Gerçekçi Saat">Realistic Hours / Week</label>
+            <input id="hoursPerWeek" name="hoursPerWeek" type="text" placeholder="e.g. 12-15 hrs or Full-time" maxlength="50" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="englishComfort" data-en="Comfort reading & writing scientific English (1 = beginner, 5 = fluent)" data-tr="Bilimsel İngilizce okuma/yazma düzeyiniz (1 = başlangıç, 5 = akıcı)">Comfort reading &amp; writing scientific English (1 = beginner, 5 = fluent)</label>
+          <select id="englishComfort" name="englishComfort">
+            <option value="">—</option>
+            <option value="1">1 — Beginner / Başlangıç</option>
+            <option value="2">2 — Basic reading / Temel okuma</option>
+            <option value="3">3 — Can read papers, building writing / Makale okuyabilir</option>
+            <option value="4">4 — Comfortable reading &amp; drafting / Rahat okuma ve yazma</option>
+            <option value="5">5 — Fluent / Akıcı</option>
+          </select>
+        </div>
+
+        <div class="field" style="margin-bottom:0">
+          <label data-en="Lab Research Areas That Interest You" data-tr="İlginizi Çeken Araştırma Alanları">Lab Research Areas That Interest You</label>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" name="interests" value="Biomolecular MD & Stat-Mech" /> <span data-en="Biomolecular MD Simulations & Statistical Mechanics" data-tr="Biyomoleküler MD Simülasyonları ve İstatistiksel Mekanik">Biomolecular MD Simulations &amp; Statistical Mechanics</span></label>
+            <label class="check-item"><input type="checkbox" name="interests" value="CADD & Molecular Docking" /> <span data-en="Computer-Aided Drug Discovery (CADD) & Docking" data-tr="Bilgisayar Destekli İlaç Tasarımı (CADD) ve Docking">Computer-Aided Drug Discovery (CADD) &amp; Docking</span></label>
+            <label class="check-item"><input type="checkbox" name="interests" value="Open-Source Scientific Software" /> <span data-en="Open-Source Tools (LigMint, VinaVerse, CodeEntropy…)" data-tr="Açık Kaynak Bilimsel Yazılımlar (LigMint, VinaVerse, CodeEntropy…)">Open-Source Tools (LigMint, VinaVerse, CodeEntropy…)</span></label>
+            <label class="check-item"><input type="checkbox" name="interests" value="Host-Guest & Water Thermodynamics" /> <span data-en="Host–Guest Chemistry & Water Thermodynamics" data-tr="Konak–Konuk Kimyası ve Su Termodinamiği">Host–Guest Chemistry &amp; Water Thermodynamics</span></label>
+            <label class="check-item"><input type="checkbox" name="interests" value="ML & Cheminformatics" /> <span data-en="Machine Learning & Cheminformatics" data-tr="Makine Öğrenmesi ve Kemoinformatik">Machine Learning &amp; Cheminformatics</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: ROLE-CONDITIONAL DETAILS -->
+      <section id="roleBlock-undergrad" class="card role-block hidden">
+        <h2 class="section-title" data-en="2. Undergraduate Details" data-tr="2. Lisans Başvuru Bilgileri">2. Undergraduate Details</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label for="ugYear" data-en="Current Year" data-tr="Sınıf">Current Year</label>
+            <select id="ugYear" data-role-field="undergrad" data-key="Year">
+              <option value="">—</option>
+              <option value="1st year">1st Year / 1. Sınıf</option>
+              <option value="2nd year">2nd Year / 2. Sınıf</option>
+              <option value="3rd year">3rd Year / 3. Sınıf</option>
+              <option value="4th year">4th Year / 4. Sınıf</option>
+              <option value="Recent graduate">Recent Graduate / Yeni Mezun</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ugRoute" data-en="Program / Route" data-tr="Katılım Şekli">Program / Route</label>
+            <select id="ugRoute" data-role-field="undergrad" data-key="Route">
+              <option value="">—</option>
+              <option value="Graduation Thesis (Bitirme Tezi)">Graduation Thesis / Bitirme Tezi</option>
+              <option value="Mandatory Internship (Zorunlu Staj)">Mandatory Internship / Zorunlu Staj</option>
+              <option value="TÜBİTAK 2209-A">TÜBİTAK 2209-A Project</option>
+              <option value="Volunteer Research">Volunteer Research / Gönüllü Araştırma</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ugGpa" data-en="GPA (optional)" data-tr="Not Ortalaması (opsiyonel)">GPA (optional)</label>
+            <input id="ugGpa" type="text" placeholder="e.g. 3.45 / 4.00" maxlength="25" data-role-field="undergrad" data-key="GPA" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ugCourses" data-en="Relevant coursework taken (e.g., Physical Chemistry, Thermodynamics, Programming, Biochemistry)" data-tr="Alınan ilgili dersler (Fizikokimya, Termodinamik, Programlama, Biyokimya vb.)">Relevant coursework taken (e.g., Physical Chemistry, Thermodynamics, Programming, Biochemistry)</label>
+          <input id="ugCourses" type="text" maxlength="300" data-role-field="undergrad" data-key="Relevant Courses" />
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="ugGoal" data-en="What is one specific skill or concept you want to learn in our lab?" data-tr="Laboratuvarımızda öğrenmek istediğiniz somut bir beceri veya konu nedir?">What is one specific skill or concept you want to learn in our lab?</label>
+          <textarea id="ugGoal" rows="2" maxlength="600" data-role-field="undergrad" data-key="Learning Goal"></textarea>
+        </div>
+      </section>
+
+      <section id="roleBlock-msc" class="card role-block hidden">
+        <h2 class="section-title" data-en="2. Master's (MSc) Details" data-tr="2. Yüksek Lisans Başvuru Bilgileri">2. Master's (MSc) Details</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="mscScores" data-en="ALES & YDS/YÖKDİL scores (or planned exam date)" data-tr="ALES ve YDS/YÖKDİL puanları (veya sınav planı)">ALES &amp; YDS/YÖKDİL scores (or planned exam date)</label>
+            <input id="mscScores" type="text" placeholder="e.g. ALES 85, YDS 78" maxlength="120" data-role-field="msc" data-key="ALES / Language" />
+          </div>
+          <div class="field">
+            <label for="mscFunding" data-en="Funding / Scholarship Plan" data-tr="Burs / Finansman Planı">Funding / Scholarship Plan</label>
+            <input id="mscFunding" type="text" placeholder="e.g. TÜBİTAK 2210-A, grant-funded, self-funded" maxlength="150" data-role-field="msc" data-key="Funding" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="mscBg" data-en="Briefly summarize your BSc thesis/project and one feasible MSc question you would like to explore" data-tr="Lisans tezinizi/projenizi ve yüksek lisansta çalışmak istediğiniz uygulanabilir bir araştırma sorusunu kısaca özetleyin">Briefly summarize your BSc thesis/project and one feasible MSc question you would like to explore</label>
+          <textarea id="mscBg" rows="3" maxlength="900" data-role-field="msc" data-key="BSc Project & MSc Idea"></textarea>
+        </div>
+      </section>
+
+      <section id="roleBlock-phd" class="card role-block hidden">
+        <h2 class="section-title" data-en="2. PhD Details" data-tr="2. Doktora Başvuru Bilgileri">2. PhD Details</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="phdScores" data-en="ALES & YDS/YÖKDİL scores (if applicable)" data-tr="ALES ve YDS/YÖKDİL puanları">ALES &amp; YDS/YÖKDİL scores (if applicable)</label>
+            <input id="phdScores" type="text" placeholder="e.g. ALES 88, YDS 82" maxlength="120" data-role-field="phd" data-key="ALES / Language" />
+          </div>
+          <div class="field">
+            <label for="phdFunding" data-en="Funding / Fellowship Plan" data-tr="Burs / Finansman Planı">Funding / Fellowship Plan</label>
+            <input id="phdFunding" type="text" placeholder="e.g. TÜBİTAK 2211-A, YÖK 100/2000, Research Assistant, Project" maxlength="160" data-role-field="phd" data-key="Funding" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="phdThesis" data-en="MSc Thesis Title, Key Outputs / Publications" data-tr="Yüksek Lisans Tez Başlığı ve Temel Çıktılar / Yayınlar">MSc Thesis Title, Key Outputs / Publications</label>
+          <textarea id="phdThesis" rows="2" maxlength="700" data-role-field="phd" data-key="MSc Thesis & Outputs"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="phdQuestion" data-en="Proposed PhD research direction, methodological approach, and one likely failure mode / how you would validate it" data-tr="Önerdiğiniz doktora araştırma yönü, yöntem yaklaşımı ve olası bir başarısızlık noktası / doğrulama stratejiniz">Proposed PhD research direction, methodological approach, and one likely failure mode / how you would validate it</label>
+          <textarea id="phdQuestion" rows="3" maxlength="1000" data-role-field="phd" data-key="Proposed PhD Direction & Validation"></textarea>
+        </div>
+      </section>
+
+      <section id="roleBlock-postdoc" class="card role-block hidden">
+        <h2 class="section-title" data-en="2. Postdoctoral Details" data-tr="2. Doktora Sonrası Araştırmacı Bilgileri">2. Postdoctoral Details</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="pdPhd" data-en="PhD Institution, Year & Advisor" data-tr="Doktora Kurumu, Yılı ve Danışmanı">PhD Institution, Year &amp; Advisor</label>
+            <input id="pdPhd" type="text" maxlength="200" data-role-field="postdoc" data-key="PhD Info" />
+          </div>
+          <div class="field">
+            <label for="pdFunding" data-en="Fellowship / Funding Target" data-tr="Hedeflenen Burs / Fon">Fellowship / Funding Target</label>
+            <input id="pdFunding" type="text" placeholder="e.g. TÜBİTAK 2218, 2216, 2232, MSCA-PF, Lab Grant" maxlength="160" data-role-field="postdoc" data-key="Funding Target" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="pdPapers" data-en="Up to 3 strongest papers (briefly state YOUR exact contribution to each)" data-tr="En güçlü 3 yayınınız (her birinde SİZİN somut katkınızı kısaca belirtin)">Up to 3 strongest papers (briefly state YOUR exact contribution to each)</label>
+          <textarea id="pdPapers" rows="3" maxlength="1000" data-role-field="postdoc" data-key="Key Papers & Contributions"></textarea>
+        </div>
+        <div class="field">
+          <label for="pdPlan" data-en="Proposed first 6-month project & independence goals" data-tr="İlk 6 ay için önerdiğiniz proje ve bağımsızlık hedefleriniz">Proposed first 6-month project &amp; independence goals</label>
+          <textarea id="pdPlan" rows="2" maxlength="800" data-role-field="postdoc" data-key="6-Month Proposal"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="pdRefs" data-en="2–3 Referees (Names & Affiliations — contacted only if shortlisted)" data-tr="2–3 Referans (Ad ve Kurum — yalnızca ön eleme sonrası iletişime geçilir)">2–3 Referees (Names &amp; Affiliations — contacted only if shortlisted)</label>
+          <input id="pdRefs" type="text" maxlength="300" data-role-field="postdoc" data-key="Referees" />
+        </div>
+      </section>
+
+      <section id="roleBlock-visiting" class="card role-block hidden">
+        <h2 class="section-title" data-en="2. Visiting Researcher / Intern Details" data-tr="2. Misafir Araştırmacı / Stajyer Bilgileri">2. Visiting Researcher / Intern Details</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="visPi" data-en="Home Institution & Supervisor" data-tr="Bağlı Kurum ve Danışman">Home Institution &amp; Supervisor</label>
+            <input id="visPi" type="text" maxlength="200" data-role-field="visiting" data-key="Home Supervisor" />
+          </div>
+          <div class="field">
+            <label for="visFund" data-en="Funding Source (e.g. Erasmus+, TÜBİTAK 2221, Home Grant)" data-tr="Finansman Kaynağı (Erasmus+, TÜBİTAK 2221 vb.)">Funding Source (e.g. Erasmus+, TÜBİTAK 2221, Home Grant)</label>
+            <input id="visFund" type="text" maxlength="160" data-role-field="visiting" data-key="Funding" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="visGoal" data-en="Collaboration objective, expected deliverable & any compute/resource needs" data-tr="İşbirliği hedefi, beklenen çıktı ve hesaplama/kaynak ihtiyaçları">Collaboration objective, expected deliverable &amp; any compute/resource needs</label>
+          <textarea id="visGoal" rows="3" maxlength="800" data-role-field="visiting" data-key="Collaboration Goal"></textarea>
+        </div>
+      </section>
+
+      <!-- SECTION 3: SKILLS & EVIDENCE -->
+      <section class="card">
+        <h2 class="section-title" data-en="3. Technical Background & Links" data-tr="3. Teknik Altyapı ve Bağlantılar">3. Technical Background &amp; Links</h2>
+        <p class="section-sub"
+           data-en="Rate your current comfort honestly (0 = none yet, 1 = basic, 2 = use independently, 3 = build/debug pipelines). Zeros are completely fine for undergraduates."
+           data-tr="Mevcut düzeyinizi dürüstçe işaretleyin (0 = henüz yok, 1 = temel, 2 = bağımsız kullanabilir, 3 = pipeline geliştirebilir). Lisans öğrencileri için 0 tamamen normaldir.">
+          Rate your current comfort honestly (0 = none yet, 1 = basic, 2 = use independently, 3 = build/debug pipelines). Zeros are completely fine for undergraduates.
+        </p>
+
+        <div id="skillsMatrix" style="margin-bottom:16px"></div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="cvUrl" data-en="CV Link (HTTPS URL — Google Drive / Personal Site / ORCID)" data-tr="Özgeçmiş (CV) Bağlantısı (HTTPS — Google Drive / Web / ORCID)">CV Link (HTTPS URL — Google Drive / Personal Site / ORCID)</label>
+            <input id="cvUrl" name="cvUrl" type="url" placeholder="https://drive.google.com/file/d/..." maxlength="300" />
+            <span class="hint"
+                  data-en="If using Google Drive, set sharing to 'Anyone with the link can view'. Please do NOT include a photo, TC Kimlik No, birth date, or marital status."
+                  data-tr="Google Drive kullanıyorsanız paylaşımı 'Bağlantıya sahip herkes görüntüleyebilir' yapın. Lütfen fotoğraf, TC Kimlik No, doğum tarihi veya medeni durum EKLEMEYİN.">
+              If using Google Drive, set sharing to 'Anyone with the link can view'. Please do NOT include a photo, TC Kimlik No, birth date, or marital status.
+            </span>
+          </div>
+          <div class="field">
+            <label for="profileLinks" data-en="Evidence Links (GitHub, Google Scholar, ORCID, Notebook/Portfolio)" data-tr="Kanıt / Profil Bağlantıları (GitHub, Google Scholar, ORCID, Proje)">Evidence Links (GitHub, Google Scholar, ORCID, Notebook/Portfolio)</label>
+            <textarea id="profileLinks" name="profileLinks" rows="3" placeholder="https://github.com/username&#10;https://orcid.org/0000-..." maxlength="600"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: HIGH-SIGNAL SHORT QUESTIONS -->
+      <section class="card">
+        <h2 class="section-title" data-en="4. Three Short Questions (≤150 words each)" data-tr="4. Üç Kısa Soru (Her biri en fazla 150 kelime)">4. Three Short Questions (≤150 words each)</h2>
+        <p class="section-sub"
+           data-en="Short, concrete, personal answers beat long essays. Keep each response concise and be ready to discuss it in an interview."
+           data-tr="Kısa, somut ve size özgü yanıtlar uzun metinlerden çok daha değerlidir. Her yanıtı özlü tutun ve mülakatta tartışmaya hazır olun.">
+          Short, concrete, personal answers beat long essays. Keep each response concise and be ready to discuss it in an interview.
+        </p>
+
+        <div class="field">
+          <label for="qLabFit">
+            <span data-en="Q1. Pick one paper or open-source tool from Çınaroğlu Lab (e.g., LigMint, VinaVerse, Vina-ACO, waterEntropy, CodeEntropy, or our MD/water thermodynamics work). What specific question caught your eye, and what would you test or improve next?"
+                  data-tr="S1. Çınaroğlu Lab'ın bir makalesini veya açık kaynak aracını seçin (örn. LigMint, VinaVerse, Vina-ACO, waterEntropy, CodeEntropy veya MD/su termodinamiği çalışmalarımız). Hangi somut soru ilginizi çekti ve sırada neyi test etmek veya geliştirmek isterdiniz?">
+              Q1. Pick one paper or open-source tool from Çınaroğlu Lab (e.g., LigMint, VinaVerse, Vina-ACO, waterEntropy, CodeEntropy, or our MD/water thermodynamics work). What specific question caught your eye, and what would you test or improve next?
+            </span><span class="req">*</span>
+          </label>
+          <textarea id="qLabFit" name="qLabFit" required rows="4" data-max-words="180"></textarea>
+          <div class="word-bar">
+            <span data-en="Target: 60–150 words" data-tr="Hedef: 60–150 kelime">Target: 60–150 words</span>
+            <span id="wc-qLabFit">0 / 180 words</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="qDebugging">
+            <span data-en="Q2. Describe something you tried (a script, simulation, lab experiment, or coursework task) that broke or failed. What evidence helped you find the root cause, and what did you change?"
+                  data-tr="S2. Denediğiniz ve bozulan/başarısız olan bir çalışmayı anlatın (kod, simülasyon, laboratuvar deneyi veya ders projesi). Sorunun kök nedenini hangi kanıtla buldunuz ve neyi değiştirdiniz?">
+              Q2. Describe something you tried (a script, simulation, lab experiment, or coursework task) that broke or failed. What evidence helped you find the root cause, and what did you change?
+            </span><span class="req">*</span>
+          </label>
+          <textarea id="qDebugging" name="qDebugging" required rows="4" data-max-words="180"></textarea>
+          <div class="word-bar">
+            <span data-en="Target: 60–150 words" data-tr="Hedef: 60–150 kelime">Target: 60–150 words</span>
+            <span id="wc-qDebugging">0 / 180 words</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="qOwnership">
+            <span data-en="Q3. Describe one project, coursework exercise, or independent activity you are proud of. What did YOU personally build, analyze, or contribute?"
+                  data-tr="S3. Gurur duyduğunuz bir projeyi, ders çalışmasını veya bağımsız uğraşınızı anlatın. SİZ kişisel olarak neyi inşa ettiniz, analiz ettiniz veya nasıl katkı sağladınız?">
+              Q3. Describe one project, coursework exercise, or independent activity you are proud of. What did YOU personally build, analyze, or contribute?
+            </span><span class="req">*</span>
+          </label>
+          <textarea id="qOwnership" name="qOwnership" required rows="4" data-max-words="180"></textarea>
+          <div class="word-bar">
+            <span data-en="Target: 60–150 words" data-tr="Hedef: 60–150 kelime">Target: 60–150 words</span>
+            <span id="wc-qOwnership">0 / 180 words</span>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:0">
+          <label for="aiDisclosed" data-en="AI Assistance Disclosure (optional)" data-tr="Yapay Zekâ Kullanım Beyanı (opsiyonel)">AI Assistance Disclosure (optional)</label>
+          <input id="aiDisclosed" name="aiDisclosed" type="text" maxlength="200" placeholder="e.g. None, or used AI only for English grammar check" />
+        </div>
+      </section>
+
+      <!-- SECTION 5: PRIVACY & SUBMIT -->
+      <section class="card">
+        <h2 class="section-title" data-en="5. Privacy Notice (KVKK / GDPR) & Submit" data-tr="5. Aydınlatma Metni (KVKK / GDPR) ve Gönder">5. Privacy Notice (KVKK / GDPR) &amp; Submit</h2>
+
+        <details class="notice-box">
+          <summary data-en="Read Data Protection & Retention Notice (KVKK Art. 10 & GDPR)" data-tr="Kişisel Verilerin Korunması Aydınlatma Metnini Oku (KVKK m. 10 & GDPR)">Read Data Protection &amp; Retention Notice (KVKK Art. 10 &amp; GDPR)</summary>
+          <div style="margin-top:8px">
+            <p style="margin:0 0 8px">
+              <strong>EN:</strong> Your application data is reviewed exclusively by Dr. Süleyman Selim Çınaroğlu (Çınaroğlu Lab, Department of Bioengineering, Ege University) to evaluate research fit and contact shortlisted applicants. Submissions are stored in a private Google Sheet (hosted on Google servers outside Turkey) and automatically deleted after 12 months. Please do not submit national ID numbers (TC Kimlik No), photographs, health data, or other sensitive personal data. You may request access, correction, or deletion at any time via the contact email listed on <a href="https://cinaroglulab.github.io/">cinaroglulab.github.io</a>.
+            </p>
+            <p style="margin:0">
+              <strong>TR:</strong> Başvuru bilgileriniz yalnızca araştırma uyumunun değerlendirilmesi ve uygun adaylarla iletişime geçilmesi amacıyla Dr. Süleyman Selim Çınaroğlu (Ege Üniversitesi Biyomühendislik Bölümü, Çınaroğlu Lab) tarafından incelenir. Veriler özel bir Google E-Tablosunda (Türkiye dışındaki Google sunucularında) saklanır ve 12 ay sonunda otomatik olarak silinir. Lütfen TC Kimlik No, fotoğraf, sağlık verisi veya özel nitelikli kişisel veri paylaşmayınız. 6698 sayılı KVKK'nın 11. maddesi kapsamındaki erişim, düzeltme ve silme haklarınız için <a href="https://cinaroglulab.github.io/">cinaroglulab.github.io</a> adresindeki iletişim e-postası üzerinden başvurabilirsiniz.
+            </p>
+          </div>
+        </details>
+
+        <label class="consent-row">
+          <input type="checkbox" id="privacyConsent" name="privacyConsent" required />
+          <span data-en="I have read the Privacy Notice (Aydınlatma Metni), consent to processing my application via Google Workspace for lab selection, and confirm these answers are my own."
+                data-tr="Aydınlatma Metnini okudum, başvurumun laboratuvar değerlendirmesi amacıyla Google Workspace üzerinde işlenmesini kabul ediyorum ve yanıtların bana ait olduğunu onaylıyorum.">
+            I have read the Privacy Notice (Aydınlatma Metni), consent to processing my application via Google Workspace for lab selection, and confirm these answers are my own.
+          </span>
+        </label>
+
+        <label class="consent-row" style="margin-bottom:16px">
+          <input type="checkbox" id="talentPoolConsent" name="talentPoolConsent" />
+          <span data-en="(Optional) Keep my application on file for up to 12 months in case a suitable funded opening arises later."
+                data-tr="(Opsiyonel) İleride uygun bir burs/proje pozisyonu açılması ihtimaline karşı başvurumu 12 aya kadar saklayabilirsiniz.">
+            (Optional) Keep my application on file for up to 12 months in case a suitable funded opening arises later.
+          </span>
+        </label>
+
+        <div id="turnstileContainer" style="margin-bottom:14px"></div>
+
+        <button type="submit" id="submitBtn" class="btn-submit" data-en="Submit Application" data-tr="Başvuruyu Gönder">Submit Application</button>
+      </section>
+    </form>
+
+    <div class="footer-note">
+      Çınaroğlu Lab &bull; Department of Bioengineering, Ege University, İzmir
+    </div>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
